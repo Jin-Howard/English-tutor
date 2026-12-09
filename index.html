@@ -16,12 +16,14 @@
 <title>AI E-Tutor</title>
 <script>
 // 카카오톡 같은 앱 안 브라우저면 바로 크롬(아이폰은 사파리)으로 넘김: 설치와 마이크가 되는 곳에서 쓰게
+function chromeUrl(url) {  // 안드로이드에서 크롬으로 여는 주소. 크롬이 없으면 지금 브라우저에서 다시 열림
+  return 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+}
 function openOut() {  // 넘길 방법이 있으면 이동하고 true
-  var ua = navigator.userAgent, url = location.href.split('#')[0];
-  if (/KAKAOTALK/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  var ua = navigator.userAgent, url = location.href.split('#')[0], and = /Android/i.test(ua);
+  if (and && /KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|; wv\)|DaumApps/i.test(ua)) location.href = chromeUrl(url);  // 기본 브라우저(갤럭시는 삼성 인터넷)가 아니라 크롬으로
+  else if (/KAKAOTALK/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);  // 아이폰 카카오톡: 사파리
   else if (/Line\//i.test(ua)) location.href = url + (url.indexOf('?') < 0 ? '?' : '&') + 'openExternalBrowser=1';
-  else if (/Android/i.test(ua) && /NAVER\(inapp|FBAN|FBAV|Instagram|; wv\)|DaumApps/i.test(ua))
-    location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
   else return false;
   return true;
 }
@@ -487,10 +489,11 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .igate { z-index: 65; }
   .igsteps { margin: 0 0 6px; padding: 0; list-style: none; text-align: left; counter-reset: ig; }
   .igsteps:empty { display: none; }
+  .igalt { margin: 18px 0 0; font-size: 13px; font-weight: 700; color: var(--sub); text-align: left; }
   .igsteps li { position: relative; margin-top: 8px; padding: 13px 14px 13px 48px; border-radius: 16px; background: var(--surface2); font-size: 14.5px; line-height: 1.5; counter-increment: ig; }
   .igsteps li::before { content: counter(ig); position: absolute; left: 14px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 12px; background: var(--accent); color: #111; font-size: 13px; font-weight: 800; line-height: 24px; text-align: center; }
   .igi { display: inline-flex; vertical-align: -3px; }
-  #ig-go { margin-top: 4px; }
+  #ig-go, #ig-chrome { margin-top: 4px; }
   .iglink { display: block; margin: 14px auto 0; padding: 8px 12px; border: 0; background: none; color: var(--sub); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
   #qrimg { margin-bottom: 14px; padding: 12px; border-radius: 16px; background: #fff; }  /* 다크 모드에서도 QR은 흰 바탕 (카메라 인식용) */
   #qrimg svg { display: block; width: 100%; height: auto; }
@@ -1455,6 +1458,8 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
     <span class="pwic" id="igic"></span>
     <h2 id="ig-t">앱으로 설치해 주세요</h2>
     <p id="ig-p" class="pwsub">설치한 앱에서 시작하면 API 키를 한 번만 넣으면 돼요.</p>
+    <button type="button" id="ig-chrome" class="pill wide">크롬으로 열기</button>
+    <p id="ig-alt" class="igalt">크롬이 없다면 여기서 설치해요</p>
     <ol id="ig-steps" class="igsteps"></ol>
     <button type="button" id="ig-go" class="pill wide">앱 설치하기</button>
     <button type="button" id="ig-web" class="iglink">설치 없이 웹에서 쓰기</button>
@@ -3524,15 +3529,24 @@ $('inapp-copy').onclick = async () => {
 
 // 설치 먼저: 폰 브라우저로 처음 열면 설치 화면부터 (API 키는 설치한 앱 안에서 한 번만 넣게)
 const MOBILE = IOS || /Android/i.test(UA);
+const SAMSUNG = /SamsungBrowser/i.test(UA);
+const OTHER_BR = /Android/i.test(UA) && (!/Chrome\//.test(UA) || /SamsungBrowser|Whale|EdgA|OPR|YaBrowser|Firefox|MiuiBrowser|HeyTapBrowser|DuckDuckGo/i.test(UA));  // 안드로이드인데 크롬이 아닌 브라우저
+const STEPS_SS = ['아래쪽 <b>메뉴(≡)</b>를 눌러요', '<b>현재 페이지 추가</b> → <b>홈 화면</b>을 골라요', '홈 화면의 <b>E-Tutor</b> 아이콘으로 열어요'];
+const STEPS_ETC = ['브라우저의 <b>메뉴</b>를 눌러요', '<b>홈 화면에 추가</b>를 골라요', '홈 화면의 <b>E-Tutor</b> 아이콘으로 열어요'];
 const I_IOS_SHARE = icon('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/>');
 function gateOn() { return $('igate').classList.contains('open'); }
-function gatePaint() {  // 이 기기에서 되는 설치 방법만: 설치 창 버튼 또는 순서 안내
-  const done = !!localStorage.getItem('installed'), btn = !done && !IOS && !!installEv;
+function gatePaint() {  // 이 기기에서 되는 설치 방법만: 크롬 유도, 설치 창 버튼, 순서 안내 중에서
+  const done = !!localStorage.getItem('installed'), chrome = !done && OTHER_BR, btn = !done && !chrome && !IOS && !!installEv;
   const steps = done || btn ? [] : IOS
     ? [`브라우저의 <b>공유 버튼</b> <span class="igi">${sz(I_IOS_SHARE, 17)}</span>을 눌러요`, '<b>홈 화면에 추가</b>를 골라요', '홈 화면의 <b>E-Tutor</b> 아이콘으로 열어요']
+    : chrome ? (SAMSUNG ? STEPS_SS : STEPS_ETC)
     : ['오른쪽 위 <b>메뉴(⋮)</b>를 눌러요', '<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요', '홈 화면의 <b>E-Tutor</b> 아이콘으로 열어요'];
-  $('ig-t').textContent = done ? '설치됐어요' : IOS ? '홈 화면에 추가해 주세요' : '앱으로 설치해 주세요';
-  $('ig-p').textContent = done ? '홈 화면의 E-Tutor 아이콘으로 열어 주세요. 이 창은 닫아도 돼요.' : '설치한 앱에서 시작하면 API 키를 한 번만 넣으면 돼요.';
+  $('ig-t').textContent = done ? '설치됐어요' : chrome ? '크롬에서 열어 주세요' : IOS ? '홈 화면에 추가해 주세요' : '앱으로 설치해 주세요';
+  $('ig-p').textContent = done ? '홈 화면의 E-Tutor 아이콘으로 열어 주세요. 이 창은 닫아도 돼요.'
+    : chrome ? '이 앱은 크롬에서 설치와 통화를 확인했어요. 크롬에서 설치하면 API 키를 한 번만 넣으면 돼요.'
+    : '설치한 앱에서 시작하면 API 키를 한 번만 넣으면 돼요.';
+  $('ig-chrome').style.display = chrome ? '' : 'none';
+  $('ig-alt').style.display = chrome ? '' : 'none';
   $('ig-steps').innerHTML = steps.map(t => `<li>${t}</li>`).join('');
   $('ig-go').style.display = btn ? '' : 'none';
   $('ig-web').textContent = done ? '이 창에서 계속 쓰기' : '설치 없이 웹에서 쓰기';
@@ -3547,6 +3561,7 @@ $('ig-go').onclick = async () => {
   if (c && c.outcome === 'accepted') localStorage.setItem('installed', '1');
   gatePaint();
 };
+$('ig-chrome').onclick = () => { location.href = chromeUrl(APP_URL); };
 $('ig-web').onclick = () => {  // 설치가 안 되는 폰이거나 웹으로 쓰고 싶을 때
   localStorage.setItem('webok', '1');
   $('igate').classList.remove('open');
@@ -3556,7 +3571,7 @@ $('ig-web').onclick = () => {  // 설치가 안 되는 폰이거나 웹으로 �
 setTimeout(() => {
   if (installEv || isApp() || inApp || installClosed() || localStorage.getItem('installed')) return;
   const ios = IOS;
-  $('install').querySelector('.mt').innerHTML = `앱으로 설치하기<small>${ios ? '공유 버튼 → 홈 화면에 추가' : '메뉴(⋮) → 앱 설치 또는 홈 화면에 추가'}</small>`;
+  $('install').querySelector('.mt').innerHTML = `앱으로 설치하기<small>${ios ? '공유 버튼 → 홈 화면에 추가' : SAMSUNG ? '메뉴(≡) → 현재 페이지 추가 → 홈 화면' : OTHER_BR ? '메뉴 → 홈 화면에 추가' : '메뉴(⋮) → 앱 설치 또는 홈 화면에 추가'}</small>`;
   $('install').classList.add('howto');
   $('install').style.display = 'block';
 }, 4500);
