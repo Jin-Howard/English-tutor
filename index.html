@@ -595,7 +595,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .tourx { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 1; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--surface2); color: var(--text); font-size: 18px; line-height: 1; }
   .tourtrack { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .tourtrack::-webkit-scrollbar { display: none; }
-  .tourpg { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 58px 22px 6px; box-sizing: border-box; text-align: center; scroll-snap-align: center; }
+  .tourpg { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 58px 12px 6px; box-sizing: border-box; text-align: center; scroll-snap-align: center; }
   .tourpg svg { width: 100%; max-width: 230px; }
   .cmbox { position: relative; width: 100%; max-width: 320px; overflow: hidden; border-radius: 22px; border: 1px solid var(--line); container-type: inline-size; }
   .cmbox img { display: block; width: 100%; }
@@ -617,7 +617,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #coach.open { display: block; }
   #coachdim { position: absolute; inset: 0; background: rgba(0, 0, 0, .58); pointer-events: auto; animation: cfade .3s ease-out; }
   #coachring { position: absolute; border: 2.5px solid var(--accent); box-sizing: border-box; animation: ringin .3s .4s both; }  /* 구멍과 같은 크기, 바깥 번짐 없음 */
-  #coachtip { position: absolute; left: 16px; right: 16px; max-width: 460px; margin: 0 auto; padding: 16px 18px 12px; box-sizing: border-box;
+  #coachtip { position: absolute; left: 16px; right: 16px; max-width: 460px; margin: 0 auto; padding: 16px 18px; box-sizing: border-box;
               border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 14px 36px rgba(0, 0, 0, .28); pointer-events: auto;
               animation: ctip .35s .5s both; }
   #coachtip::before { content: ''; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; background: var(--surface); transform: translateX(-50%) rotate(45deg); }
@@ -626,6 +626,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #coachtip .cstep { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; }
   #coachtip p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--sub); }
   #coachtip p em { font-style: normal; font-weight: 800; color: var(--text); }
+  #coachgo { height: 46px; margin-top: 14px; border-radius: 23px; font-size: 15px; }  /* 말풍선 안에서 바로 누르는 버튼 */
   .coaching .savebar { visibility: hidden; }  /* 안내 중에는 고정 저장 버튼이 조명 안으로 끼어들지 않게 */
   .coaching[data-coach="tour"] #keyopen { background: var(--surface2); color: var(--sub); }  /* 누를 버튼 하나만 강조 */
   #tourbtn.coachpulse { background: var(--accent); color: var(--on-accent); }
@@ -634,17 +635,14 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   @keyframes cpulse { from { box-shadow: 0 0 0 0 rgba(255, 212, 59, .75); } to { box-shadow: 0 0 0 14px rgba(255, 212, 59, 0); } }
   @media (prefers-reduced-motion: reduce) { #coachdim, #coachring, #coachtip, .coachpulse { animation: none; } }
   /* 워크스루: 네 장 모두 같은 비율로 화면을 채움, 필독 표시, 강제 읽기 */
-  .tourpg .cmbox { width: min(100%, 380px, calc((100vh - 330px) * .8)); width: min(100%, 380px, calc((100dvh - 330px) * .8)); max-width: none; aspect-ratio: 4 / 5; }
+  .tourpg .cmbox { width: min(100%, 420px, calc((100vh - 310px) * .8)); width: min(100%, 420px, calc((100dvh - 310px) * .8)); max-width: none; aspect-ratio: 4 / 5; }
   .tourpg .cmbox img { width: 100%; height: 100%; object-fit: cover; }
   .cmspot.capsule { border-radius: 999px; }  /* 알약 모양 강조 틀 (버튼 클래스 .pill과 이름이 겹치지 않게) */
-  .tourtx { width: min(100%, 380px); }
+  .tourtx { width: min(100%, 420px); padding: 0 10px; box-sizing: border-box; }
   .tourtx h3 { margin: 0 0 6px; }
   .must { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
   .tourwrap.forced .tourx { display: none; }
   .tourwrap.forced .tourtrack { overflow-x: hidden; }  /* 강제 모드: 넘겨서 건너뛰지 못하게 버튼으로만 이동 */
-  #tournext.hold { position: relative; overflow: hidden; }
-  #tournext.hold::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(0, 0, 0, .12); animation: holdfill 1.6s linear forwards; }
-  @keyframes holdfill { to { width: 100%; } }
   /* 소리 확인 질문 */
   .sndask { display: none; align-items: center; gap: 8px; padding: 0 16px 14px 70px; font-size: 13.5px; font-weight: 700; }
   .sndask.on { display: flex; }
@@ -1490,6 +1488,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   <div id="coachtip" role="dialog" aria-label="처음 안내">
     <b></b>
     <p></p>
+    <button type="button" id="coachgo" class="pill wide"></button>
   </div>
 </div>
 <div id="tour" class="tourwrap">
@@ -4231,32 +4230,19 @@ $('keyopen').onclick = () => {
 // 그림으로 보는 안내: 스크롤 스냅으로 넘기는 3장짜리 워크스루
 const tourN = document.querySelectorAll('.tourpg').length;
 function tourGo(i) { $('tourtrack').scrollTo({ left: i * $('tourtrack').clientWidth, behavior: 'smooth' }); }
-let tourForced = false, tourDone = false, tourIdx = -1, holdT = 0;  // 강제 모드: 처음 설정에서 열리면 끝까지 읽어야 함
-function tourHold() {  // 강제 모드에서는 페이지마다 1.6초 읽을 시간을 준 뒤에 다음 버튼이 눌림
-  const b = $('tournext');
-  clearTimeout(holdT);
-  b.classList.remove('hold');
-  b.disabled = false;
-  if (!tourForced) return;
-  void b.offsetWidth;
-  b.classList.add('hold');
-  b.disabled = true;
-  holdT = setTimeout(() => { b.classList.remove('hold'); b.disabled = false; }, 1600);
-}
+let tourForced = false, tourDone = false;  // 강제 모드: 처음 설정에서 열리면 끝까지 넘겨야 함 (버튼은 바로 눌림)
 function tourPaint() {
   const i = Math.round($('tourtrack').scrollLeft / $('tourtrack').clientWidth);
   document.querySelectorAll('.tourdots span').forEach((d, n) => d.classList.toggle('on', n === i));
   document.querySelectorAll('.tourpg').forEach((p, n) => p.classList.toggle('play', n === i));
   $('tournum').textContent = `${i + 1}/${tourN}`;
   $('tournext').textContent = i < tourN - 1 ? '다음' : tourForced ? '확인했어요' : '닫기';
-  if (i !== tourIdx) { tourIdx = i; tourHold(); }
 }
 $('tourtrack').addEventListener('scroll', tourPaint);
 const tourOn = () => $('tour').classList.contains('open');
 function openTour(forced) {  // 열 때마다 애니메이션을 처음부터, 뒤로가기로 닫히게 기록 한 칸 쌓음
   tourForced = !!forced;
   tourDone = false;
-  tourIdx = -1;
   document.querySelectorAll('.tourpg').forEach(p => p.classList.remove('play'));
   $('tour').classList.toggle('forced', tourForced);
   $('tour').classList.add('open');
@@ -4270,19 +4256,18 @@ function openTour(forced) {  // 열 때마다 애니메이션을 처음부터, �
 }
 function closeTour() {
   $('tour').classList.remove('open', 'forced');
-  clearTimeout(holdT);
   if (tourForced && !tourDone) setTimeout(() => openCoach('tour'), 80);  // 강제 모드를 중간에 닫으면 다시 순서보기부터
   tourForced = false;
 }
 const exitTour = () => (window.history.state?.tour ? window.history.back() : closeTour());
-// 강제 코치마크: 비춘 곳만 누를 수 있고, 누르면 다음 단계로 이어짐 (건너뛰기 없음)
+// 강제 코치마크: 비춘 곳이나 말풍선 버튼만 누를 수 있고, 누르면 다음 단계로 이어짐 (건너뛰기 없음)
 const coachOn = () => $('coach').classList.contains('open');
 const COACH = {
-  tour: { el: () => $('tourbtn'), t: '먼저 API 키가 필요해요', p: 'AI 튜터와 대화할 때 쓰는 무료 키예요. 구글에서 받고, 이 폰에만 저장돼요. <em>API 키 발급 순서보기</em>를 눌러 순서를 꼭 확인해 주세요.' },
-  studio: { el: () => $('keyopen'), t: '이제 키를 받으러 가요', p: '방금 본 순서대로 해 주세요. 처음이면 <em>키가 자동으로 생기니, 새로 만들지 말고 기다려요.</em>' },
-  paste: { el: () => $('f-key').closest('.group'), t: '복사한 키를 붙여넣어요', p: '<em>붙여넣기</em>를 누르거나, 입력칸을 길게 눌러 붙여넣어 주세요.' },
-  mic: { el: () => $('p-mic-btn').closest('.prow'), t: '마이크를 허용해 주세요', p: '내 목소리를 알아들으려면 꼭 필요해요. <em>허용하기</em>를 누르고, 뜨는 창에서 <em>허용</em>을 골라 주세요.' },
-  snd: { el: () => $('p-snd-btn').closest('.sndbox'), t: '소리가 들리는지 확인해요', p: '<em>소리 확인</em>을 누르고, 영어 인사가 들리면 <em>들려요</em>를 눌러 주세요.' }
+  tour: { el: () => $('tourbtn'), go: () => $('tourbtn'), b: '발급 순서 보기', t: '먼저 API 키가 필요해요', p: 'AI 튜터와 대화할 때 쓰는 무료 키예요. 구글에서 받고, 이 폰에만 저장돼요. <em>API 키 발급 순서보기</em>를 눌러 순서를 꼭 확인해 주세요.' },
+  studio: { el: () => $('keyopen'), go: () => $('keyopen'), b: '키 받으러 가기', t: '이제 키를 받으러 가요', p: '방금 본 순서대로 해 주세요. 처음이면 <em>키가 자동으로 생기니, 새로 만들지 말고 기다려요.</em>' },
+  paste: { el: () => $('f-key').closest('.group'), go: () => $('keypaste'), b: '붙여넣기', t: '복사한 키를 붙여넣어요', p: '<em>붙여넣기</em>를 누르거나, 입력칸을 길게 눌러 붙여넣어 주세요.' },
+  mic: { el: () => $('p-mic-btn').closest('.prow'), go: () => $('p-mic-btn'), b: '허용하기', t: '마이크를 허용해 주세요', p: '내 목소리를 알아들으려면 꼭 필요해요. <em>허용하기</em>를 누르고, 뜨는 창에서 <em>허용</em>을 골라 주세요.' },
+  snd: { el: () => $('p-snd-btn').closest('.sndbox'), go: () => $('p-snd-btn'), b: '소리 확인', t: '소리가 들리는지 확인해요', p: '<em>소리 확인</em>을 누르고, 영어 인사가 들리면 <em>들려요</em>를 눌러 주세요.' }
 };
 let coachStep = '', coachT0 = 0, pasteNext = false;
 function coachPlace() {  // 비출 곳에 맞춰 어두운 막에 구멍을 뚫고, 말풍선은 공간 넓은 쪽에
@@ -4309,6 +4294,7 @@ function openCoach(step) {
   const flow = ['tour', 'studio', 'paste'].includes(step) ? ['tour', 'studio', 'paste'] : ['mic', 'snd'];
   $('coachtip').querySelector('b').innerHTML = `<span class="cstep">${flow.indexOf(step) + 1}/${flow.length}</span>${escH(c.t)}`;  // 몇 단계 중 몇 번째인지
   $('coachtip').querySelector('p').innerHTML = c.p;
+  $('coachgo').textContent = c.b;
   if (step === 'tour' || step === 'studio') $('guide').classList.add('open');
   if (step === 'paste') $('keyacc').classList.add('open');  // 붙여넣기 안내 때는 키 칸을 펼침
   $(scr).classList.add('coaching');
@@ -4323,6 +4309,7 @@ function openCoach(step) {
   requestAnimationFrame(coachPlace);
   try { if (!window.history.state?.coach) window.history.pushState({ s: scr, d: (window.history.state?.d || 0) + 1, coach: true }, ''); } catch (e) {}
 }
+$('coachgo').onclick = () => { const c = COACH[coachStep]; if (c) c.go().click(); };  // 말풍선 버튼 = 비춘 버튼 누르기
 function closeCoach() {
   $('coach').classList.remove('open');
   document.querySelectorAll('.coaching').forEach(s => { s.classList.remove('coaching'); delete s.dataset.coach; });
@@ -4349,7 +4336,6 @@ $('tourbtn').onclick = () => {
 };
 $('tourx').onclick = exitTour;
 $('tournext').onclick = () => {
-  if ($('tournext').disabled) return;
   const i = Math.round($('tourtrack').scrollLeft / $('tourtrack').clientWidth);
   if (i < tourN - 1) return tourGo(i + 1);
   const forced = tourForced;
