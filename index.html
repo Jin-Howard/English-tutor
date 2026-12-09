@@ -206,7 +206,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
             font-size: 12px; font-weight: 800; letter-spacing: .01em; color: var(--accent-text); }
   :root[data-theme="dark"] .lvchip, :root:not([data-theme]) .lvchip { background: rgba(255, 212, 59, .12); }
   .talkcard h2 { margin: 0 0 6px; max-width: 64%; font-size: clamp(19px, 5.5vw, 22px); line-height: 1.28; font-weight: 800; letter-spacing: -.6px; word-break: keep-all; }
-  .talkcard .tsub { margin: 0 0 22px; max-width: 58%; font-size: 14px; line-height: 1.5; color: var(--sub); }
+  .talkcard .tsub { margin: 0 0 22px; max-width: 58%; min-height: 2.9em; font-size: 14px; line-height: 1.5; color: var(--sub); }
   .banner { display: none; position: relative; margin: 0 0 16px; border: 1px dashed var(--line2); border-radius: 20px;
              --tint: var(--accent-text); --tint-bg: var(--accent-soft); }
   .banner .in-main { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 0; background: none; text-align: left; }
@@ -247,6 +247,23 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #bar .callbtn { width: 40px; height: 40px; background: var(--surface2); box-shadow: none; }
   .hero:active { transform: scale(.97); }
   /* 학습 코스, 복습: 같은 크기의 흰 카드 2칸 */
+  .leye { margin: 0 0 4px; font-size: 13px; font-weight: 800; color: var(--accent-text); }
+  .lsall { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: calc(100% - 118px); min-height: 32px; margin-top: 14px; padding: 0; border: 0;
+           background: none; color: var(--sub); font-size: 13px; font-weight: 700; text-align: left; }  /* 전체 코스: 로봇 그림과 겹치지 않게 */
+  .lsall > span:first-child { flex: none; white-space: nowrap; }
+  .lsall .pbar { flex: 1; min-width: 40px; max-width: 120px; height: 6px; background: var(--line2); }
+  .lsall .go { display: flex; line-height: 0; }
+  #m-rev { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 22px; }
+  #m-rev .mt { flex: 1; font-size: 15px; font-weight: 800; }
+  #m-rev .mt small { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: var(--sub); }
+  .freecard { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 14px 14px 14px 16px; border: 1px solid var(--home-line); border-radius: 22px; background: var(--home-card); }
+  .freecard .ft { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .freecard .ft b { font-size: 15px; font-weight: 800; }
+  .freecard .ft small { font-size: 12.5px; color: var(--sub); }
+  .fbs { flex: none; display: flex; gap: 8px; }  /* 두 버튼은 함께 줄바꿈 */
+  .fbtn { flex: none; display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 13px 0 11px; border: 0; border-radius: 999px; background: var(--surface2); color: var(--text); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+  .fbtn.main { background: var(--accent-soft); color: var(--accent-text); }
+  .fbtn .ic { display: flex; line-height: 0; }
   .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
   .bento .rowcard { position: relative; flex-direction: column; align-items: flex-start; gap: 16px; margin: 0; min-height: 148px; padding: 16px;
                     border: 1px solid var(--home-line); border-radius: 22px; background: var(--home-card); box-shadow: none; }
@@ -257,16 +274,16 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .bento .rowcard .mt small { margin-top: 4px; font-size: 13px; line-height: 1.45; word-break: keep-all; }
   .bento .rowcard .mt i.pbar { height: 6px; margin-top: 10px; background: var(--surface2); }
   /* 이번 주, 오늘의 표현: 흰 카드 */
-  #menu .pcard { margin: 0 0 12px; padding: 18px; border: 1px solid var(--home-line); border-radius: 22px; background: var(--home-card); box-shadow: none; }
-  #menu .sec-h h3 { font-size: 16px; }
-  #menu .dy i { width: min(34px, 9.6vw); height: auto; background: var(--surface2); box-shadow: none; }
-  #menu .dy.done i { background: var(--accent); }
-  #menu .dy.today i { background: var(--home-card); box-shadow: inset 0 0 0 2px var(--accent); }
-  #menu .dots { margin-bottom: 14px; }
-  #menu .stats { gap: 0; padding-top: 14px; border-top: 1px solid var(--home-line); }  /* 상자 안 상자 대신 줄 하나로 나눔 */
-  #menu .stat { padding: 0 4px; background: none; }
-  #menu .stat + .stat { padding-left: 14px; border-left: 1px solid var(--home-line); }
-  #menu .stat .chip { width: 36px; height: 36px; border-radius: 11px; background: var(--tile-ic); }
+  #menu .pcard, #hist .pcard.week { margin: 0 0 12px; padding: 18px; border: 1px solid var(--home-line); border-radius: 22px; background: var(--home-card); box-shadow: none; }
+  #menu .sec-h h3, .week .sec-h h3 { font-size: 16px; }
+  .week .dy i { width: min(34px, 9.6vw); height: auto; background: var(--surface2); box-shadow: none; }
+  .week .dy.done i { background: var(--accent); }
+  .week .dy.today i { background: var(--home-card); box-shadow: inset 0 0 0 2px var(--accent); }
+  .week .dots { margin-bottom: 14px; }
+  .week .stats { gap: 0; padding-top: 14px; border-top: 1px solid var(--home-line); }  /* 상자 안 상자 대신 줄 하나로 나눔 */
+  .week .stat { padding: 0 4px; background: none; }
+  .week .stat + .stat { padding-left: 14px; border-left: 1px solid var(--home-line); }
+  .week .stat .chip { width: 36px; height: 36px; border-radius: 11px; background: var(--tile-ic); }
   #menu #expr .tag { background: var(--tile-ic); color: var(--accent-text); }
   #menu #expr .x-en { font-size: 20px; }
   /* 오늘의 학습 카드: 표현 | 단어 탭 */
@@ -1137,15 +1154,24 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
         <span class="tt"><b id="t-main"></b><small id="t-sub"></small></span>
       </div>
     </section>
-    <section class="talkcard">
+    <section class="talkcard">  <!-- 오늘의 수업: 앱이 정한 다음 할 일 하나, 버튼도 하나 -->
       <img class="gart" id="gart" src="img/art.webp" alt="" decoding="async">
       <div class="talktop"><span class="lvchip" id="m-eyebrow"></span></div>
-      <h2>튜터에게 전화 걸기</h2>
-      <p class="tsub">전화하듯 바로 말해요</p>
-      <div class="ctarow">  <!-- 주 동작(통화)과 보조 동작(채팅)을 같은 크기로 나란히, 진하기로만 구분 -->
-        <button type="button" id="m-call" class="cta main"><span class="ic"></span>통화하기</button>
-        <button type="button" id="m-chat" class="cta sub"><span class="ic"></span><span id="m-chat-t">채팅하기</span></button>
-      </div>
+      <p class="leye">오늘의 수업</p>
+      <h2 id="ls-title"></h2>
+      <p class="tsub" id="ls-sub"></p>
+      <div class="ctarow"><button type="button" id="ls-go" class="cta main"><span class="ic"></span><span id="ls-go-t">시작하기</span></button></div>
+      <button type="button" id="m-course" class="lsall"><span id="m-course-sub"></span><i class="pbar"><b id="m-course-bar"></b></i><span class="go"></span></button>
+    </section>
+    <button id="m-rev" class="rowcard t-orange" style="display:none">  <!-- 복습할 게 있을 때만 -->
+      <span class="chip"><span class="ic"></span></span>
+      <span class="mt">복습할 시간이에요<small id="m-rev-sub"></small></span>
+      <span class="go"></span>
+    </button>
+    <section class="freecard">  <!-- 상황 없이 편하게: 통화와 채팅 -->
+      <span class="ft"><b>자유 대화</b><small>주제 없이 편하게 연습해요</small></span>
+      <span class="fbs"><button type="button" id="m-call" class="fbtn main" aria-label="튜터와 통화하기"><span class="ic"></span>통화</button>
+      <button type="button" id="m-chat" class="fbtn" aria-label="튜터와 채팅하기"><span class="ic"></span><span id="m-chat-t">채팅</span></button></span>
     </section>
     <div id="install" class="banner">
       <button type="button" id="install-go" class="in-main">
@@ -1155,18 +1181,6 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
       </button>
       <button type="button" id="install-x" class="in-x" aria-label="닫기">×</button>
     </div>
-    <div class="bento">
-    <button id="m-course" class="rowcard t-blue">
-      <span class="chip"><span class="ic"></span></span>
-      <span class="mt">학습 코스<small id="m-course-sub"></small><i class="pbar"><b id="m-course-bar"></b></i></span>
-      <span class="go"></span>
-    </button>
-    <button id="m-rev" class="rowcard t-orange">
-      <span class="chip"><span class="ic"></span></span>
-      <span class="mt">복습하기<small id="m-rev-sub"></small></span>
-      <span class="go"></span>
-    </button>
-    </div>
     <div id="lvbanner" class="banner accent" style="display:none">
       <button type="button" id="lvbanner-go" class="in-main">
         <span class="chip"><span class="ic"></span></span>
@@ -1175,15 +1189,6 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
       </button>
       <button type="button" id="lvbanner-x" class="in-x" aria-label="닫기">×</button>
     </div>
-    <section class="pcard week">
-      <div class="sec-h"><h3>이번 주 학습</h3><span class="goal"><b class="num" id="w-done">0</b> / <span id="w-goal">5</span>일</span></div>
-      <div class="dots" id="w-dots"></div>
-      <p class="wkempty" id="w-empty">이번 주 첫 기록을 남겨 봐요. 통화 한 번이면 돼요</p>
-      <div class="stats">
-        <div class="stat t-orange"><span class="chip" id="s-flame"></span><span><small>연속 학습</small><b class="num" id="w-streak"></b></span></div>
-        <div class="stat t-blue"><span class="chip" id="s-book"></span><span><small>저장한 단어</small><b class="num" id="w-words"></b></span></div>
-      </div>
-    </section>
     <section class="pcard" id="expr"></section>
   </div>
 </div>
@@ -1191,7 +1196,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
 <div id="setup" class="screen">
   <div class="hd"><button id="sback" class="back" aria-label="설정으로"></button><div class="brand"><span class="logo"></span><span class="title"><b>AI</b> E-Tutor</span></div><span class="sp"></span></div>
   <div class="pad">
-    <p class="fstep" id="fstep-s">2/4단계 · AI 연결</p><h2 class="pg" id="setuptitle">설정</h2>
+    <p class="fstep" id="fstep-s">2/3단계 · AI 연결</p><h2 class="pg" id="setuptitle">설정</h2>
 
     <!-- 설정 목록: 이름 · 현재 값 한 줄씩, 자세한 조절은 눌러서 들어간 화면에서 (바꾸면 바로 저장) -->
     <div class="slist only-set">
@@ -1370,7 +1375,17 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
 
 <div id="hist" class="screen">
   <div class="hd"><button id="hback" class="back" aria-label="뒤로" style="visibility:hidden"></button><div class="brand"><span class="logo"></span><span class="title"><b>AI</b> E-Tutor</span></div><span class="sp"></span></div>
-  <div class="pad"><h2 class="pg" id="htitle">기록</h2><div id="hlist" class="group"></div><div id="hview"></div></div>
+  <div class="pad"><h2 class="pg" id="htitle">기록</h2>
+    <section class="pcard week" id="hweek">
+      <div class="sec-h"><h3>이번 주 학습</h3><span class="goal"><b class="num" id="w-done">0</b> / <span id="w-goal">5</span>일</span></div>
+      <div class="dots" id="w-dots"></div>
+      <p class="wkempty" id="w-empty">이번 주 첫 기록을 남겨 봐요. 통화 한 번이면 돼요</p>
+      <div class="stats">
+        <div class="stat t-orange"><span class="chip" id="s-flame"></span><span><small>연속 학습</small><b class="num" id="w-streak"></b></span></div>
+        <div class="stat t-blue"><span class="chip" id="s-book"></span><span><small>저장한 단어</small><b class="num" id="w-words"></b></span></div>
+      </div>
+    </section>
+    <div id="hlist" class="group"></div><div id="hview"></div></div>
 </div>
 
 <div id="onb" class="screen">
@@ -2660,6 +2675,8 @@ function renderHistList() {
   $('hback').style.visibility = 'hidden';
   $('htitle').textContent = '기록';
   $('hview').style.display = 'none';
+  $('hweek').style.display = '';
+  paintWeek();
   const box = $('hlist');
   box.style.display = 'block';
   const days = Object.keys(chats).filter(d => chats[d].length).sort().reverse();
@@ -2705,6 +2722,7 @@ function openDay(d) {
   $('hback').style.visibility = 'visible';
   $('htitle').textContent = fdate(d);
   $('hlist').style.display = 'none';
+  $('hweek').style.display = 'none';
   const v = $('hview');
   v.style.display = 'block';
   v.textContent = '';
@@ -3104,11 +3122,12 @@ const I_CHECK = icon('<polyline points="20 6 9 17 4 12"/>', 16).replace('stroke-
 const TAB_ICONS = { menu: I_HOME, vocab: I_BOOK, hist: I_CLOCK, setup: I_SLIDERS };
 document.querySelectorAll('#tabs .tab[data-s]').forEach(t => t.querySelector('.ti-ic').innerHTML = sz(TAB_ICONS[t.dataset.s], 24));
 $('fab').querySelector('.fab-ic').innerHTML = sz(I_WAVE, 28);
-$('m-call').querySelector('.ic').innerHTML = sz(I_PHONE, 19);
-$('m-chat').querySelector('.ic').innerHTML = sz(I_CHAT, 19);
+$('m-call').querySelector('.ic').innerHTML = sz(I_PHONE, 16);
+$('m-chat').querySelector('.ic').innerHTML = sz(I_CHAT, 16);
+$('ls-go').querySelector('.ic').innerHTML = sz(I_BOOK, 19);
 $('barcall').innerHTML = sz(I_PHONE, 20);
 $('m-rev').querySelector('.ic').innerHTML = sz(I_REV, 22);
-$('m-course').querySelector('.ic').innerHTML = sz(I_BOOK, 22);
+$('m-course').querySelector('.go').innerHTML = sz(I_CHEV, 16);
 $('wbanner').querySelector('.ic').innerHTML = sz(I_REV, 22);
 $('lvbanner').querySelector('.ic').innerHTML = sz(I_REV, 22);
 ['lback', 'uback', 'wback'].forEach(id => { $(id).innerHTML = I_BACK; });
@@ -3263,30 +3282,43 @@ function paintMenu() {
   $('t-sub').textContent = pct >= 100 ? `${min}분 말했어요. 내일도 이어가요` : min ? `목표까지 ${goal - min}분 남았어요` : '첫 통화로 시작해요';
   $('m-eyebrow').textContent = ob && ob.lvl ? `레벨 ${ob.lvl}${profile && profile.field ? ' · ' + profile.field.split(',')[0].trim() : ''}` : '';  // 무엇을 연습할지
   $('m-eyebrow').style.display = ob && ob.lvl ? '' : 'none';
-  $('w-goal').textContent = (ob && ob.days) || 5;
-  $('m-chat-t').textContent = (chats[dayKey] || []).length ? '채팅 이어서' : '채팅하기';
+  $('m-chat-t').textContent = '채팅';
   const cs = courseStats(), rec = recUnit(), dueN = dueWords().length;
-  $('m-course-sub').textContent = rec ? `${rec.title} ${unitStatus(rec) === 'progress' ? '이어서 하기' : '시작하기'} · ${cs.done}/${cs.total}` : `레벨 ${cs.lv} 코스 완료 · ${cs.done}/${cs.total}`;
+  $('ls-title').textContent = rec ? rec.title : `레벨 ${cs.lv} 코스를 다 했어요`;  // 오늘의 수업: 다음 유닛 하나
+  $('ls-sub').textContent = rec ? rec.cando : '레벨을 다시 확인하고 다음 단계로 가요';
+  $('ls-go-t').textContent = !rec ? '레벨 확인하기' : unitStatus(rec) === 'progress' ? '이어서 하기' : '시작하기';
+  $('m-course-sub').textContent = `레벨 ${cs.lv} 코스 ${cs.done}/${cs.total}`;
   $('m-course-bar').style.width = Math.round(cs.done / cs.total * 100) + '%';
   const mat = reviewMaterial();
   const doneToday = (JSON.parse(localStorage.getItem('review') || 'null') || {}).date === dayKey;
   $('m-rev-sub').textContent = dueN ? `복습할 단어 ${dueN}개${mat.n ? ` · 말하기 ${Math.min(3, mat.n)}문제` : ''}`
     : !mat.n ? '오늘의 단어를 저장하면 시작돼요'
     : doneToday ? '오늘 복습 완료 · 한 번 더 하기' : `지난 대화에서 ${Math.min(3, mat.n)}문제`;
-  $('m-rev').dataset.empty = !mat.n && !dueN ? '1' : '';  // 비어도 또렷하게 보여주고, 누르면 할 일을 안내
+  $('m-rev').dataset.empty = !mat.n && !dueN ? '1' : '';
+  $('m-rev').style.display = dueN || (mat.n && !doneToday) ? '' : 'none';  // 복습할 게 있을 때만 보임
   $('lvbanner').style.display = checkpointDue() ? 'flex' : 'none';
-  const wk = weekDays(), st = streakDays();
-  $('w-done').textContent = wk.filter(d => d.done).length;
-  $('w-empty').style.display = wk.some(d => d.done) ? 'none' : '';
-  $('w-dots').innerHTML = wk.map(d => `<div class="dy${d.done ? ' done' : ''}${d.today ? ' today' : ''}"><span>${d.label}</span><i>${d.done ? I_CHECK : ''}</i></div>`).join('');
-  $('w-streak').textContent = `${st}일`;
-  $('w-words').textContent = `${vocab.length}개`;
+  const st = streakDays();
   const chip = $('hd-streak');
   chip.style.display = st ? 'flex' : 'none';
   chip.innerHTML = `${sz(I_FLAME, 16)}<span class="num">${st}</span>`;
   paintExpr();
 }
 $('m-chat').onclick = () => navTo('main');
+function paintWeek() {  // 이번 주 학습 (기록 탭 위쪽)
+  const wk = weekDays();
+  $('w-goal').textContent = (ob && ob.days) || 5;
+  $('w-done').textContent = wk.filter(d => d.done).length;
+  $('w-empty').style.display = wk.some(d => d.done) ? 'none' : '';
+  $('w-dots').innerHTML = wk.map(d => `<div class="dy${d.done ? ' done' : ''}${d.today ? ' today' : ''}"><span>${d.label}</span><i>${d.done ? I_CHECK : ''}</i></div>`).join('');
+  $('w-streak').textContent = `${streakDays()}일`;
+  $('w-words').textContent = `${vocab.length}개`;
+}
+$('ls-go').onclick = () => {  // 오늘의 수업 시작: 유닛 화면으로 (다 했으면 레벨 확인)
+  const u = recUnit();
+  if (!u) return navTo('onb');
+  curUnitId = u.id; uv = 'home';
+  navTo('unit', { id: u.id });
+};
 // 통화: live.js는 처음 누를 때만 불러옴. 소리 장치는 누른 순간 만들어야 아이폰에서 소리가 남
 let liveP = null;
 const loadLive = () => liveP || (liveP = new Promise((ok, no) => {
@@ -3585,7 +3617,7 @@ setTimeout(() => {
 
 // 말하기 준비: 마이크 허용과 소리 확인 (처음 한 번 보여주고, 설정에서 다시 열 수 있음. 거절해도 글로 쓸 수 있음)
 const permsDone = () => !!localStorage.getItem('permsdone');
-const nextAfterSetup = () => (!permsDone() ? 'perm' : !ob ? 'onb' : 'menu');  // 키 다음은 마이크 체크, 그다음 (아직이면) 레벨 테스트
+const nextAfterSetup = () => (!ob ? 'onb' : 'menu');  // 키 다음은 (아직이면) 레벨 테스트. 마이크는 처음 쓸 때 물어봄
 const I_SPK2 = icon('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>');
 $('p-mic-ic').innerHTML = sz(I_MIC, 22);
 $('p-snd-ic').innerHTML = sz(I_SPK2, 22);
@@ -3813,7 +3845,7 @@ function renderOb(anim = true) {
   const seg = (a, list, cur, unit) => `<div class="seg full">${list.map(n => `<button type="button" class="${cur === n ? 'on' : ''}" data-a="${a}" data-v="${n}">${n}${unit}</button>`).join('')}</div>`;
   let h = '', next = '다음', can = true, showNext = true;
   if (st === 'goal') {
-    h = `${!ob ? '<p class="fstep">1/4단계 · 목표</p>' : ''}<h2>어떤 영어가 필요하세요?</h2><p class="sub">가장 필요한 것을 최대 2개 골라 주세요.<br>연습 상황과 예문이 여기에 맞춰져요.</p>
+    h = `${!ob ? '<p class="fstep">1/3단계 · 목표</p>' : ''}<h2>어떤 영어가 필요하세요?</h2><p class="sub">가장 필요한 것을 최대 2개 골라 주세요.<br>연습 상황과 예문이 여기에 맞춰져요.</p>
       <div class="goalgrid">${GOALS.map(g => chip('goal', g, g, obs.goals.includes(g))).join('')}</div><p class="tip">${obs.goals.length}/2개 선택</p>`;
     can = obs.goals.length > 0;
   } else if (st === 'start') {
@@ -3823,7 +3855,7 @@ function renderOb(anim = true) {
   } else if (st === 'vocab' || st === 'read') {
     showNext = false;  // 진행은 맨 위 바 하나로만 보여줌 (테스트 중 점수는 숨겨서 긴장을 줄이고, 결과 화면에서 공개)
     if (st === 'vocab') {
-      h = `${obs.v.n === 0 ? `${!ob ? '<p class="fstep c">4/4단계 · 레벨 테스트</p>' : ''}<p class="qtip">정답이면 어려운 문제가, 모르면 쉬운 문제가 나와요</p>` : ''}
+      h = `${obs.v.n === 0 ? `${!ob ? '<p class="fstep c">3/3단계 · 레벨 테스트</p>' : ''}<p class="qtip">정답이면 어려운 문제가, 모르면 쉬운 문제가 나와요</p>` : ''}
         <div class="qword">${obs.q.en}</div><div class="qhint" id="qspk"></div>${opts('w', obs.q, '모르겠어요')}`;
     } else {
       h = `<div class="qsent">${obs.q.en}</div>${opts('s', obs.q, '잘 모르겠어요')}`;
@@ -3876,7 +3908,7 @@ function renderOb(anim = true) {
       <div class="skills">${bar('어휘', sg.vocab)}${bar('문장 이해', sg.read)}${sg.speak != null ? bar('말하기', sg.speak) : '<div class="sk off"><span>말하기</span><div class="sb"></div><small>대화하며 알아가요</small></div>'}</div>
       <p class="note">이 정도 범위예요: 레벨 ${lo === hi ? lo : lo + '~' + hi}${low ? ' (결과가 조금 달라요)' : ''}<br>처음 정한 레벨이라 정확하지 않을 수 있어요. 대화하면서 계속 맞춰 갈게요.</p>
       <p class="note">안 맞는다면 설정 → 나의 레벨에서 다시 할 수 있어요.</p>`;
-    next = inSettings ? '저장하기' : '이 레벨로 시작하기';
+    next = inSettings ? '저장하기' : !ob ? '튜터와 첫 통화하기' : '이 레벨로 시작하기';  // 처음이면 마지막은 첫 통화
   }
   box.innerHTML = h;
   if (st === 'vocab') $('qspk').append(spkBtn(obs.q.en));
@@ -3892,13 +3924,14 @@ function renderOb(anim = true) {
   $('obnext').textContent = next;
   $('obnext').disabled = !can;
   $('obback').style.display = st === 'start' || st === 'result' || (st === 'goal' && inSettings) ? '' : 'none';  // 없을 땐 자리도 비움
-  $('obskip').style.display = st === 'goal' && !inSettings ? '' : 'none';
+  $('obskip').style.display = (st === 'goal' || (st === 'result' && !ob)) && !inSettings ? '' : 'none';
+  $('obskip').textContent = st === 'result' ? '홈으로 갈게요' : '나중에 할게요';
   $('obfoot').style.display = showNext || st === 'goal' ? '' : 'none';
 }
 function obDone() {  // 온보딩을 마치고 나가기
   obs = null;
   localStorage.removeItem('obpre');
-  if ((window.history.state?.d || 0) > 0) goBack(); else { setRoot(!apiKey ? 'setup' : permsDone() ? 'menu' : 'perm'); if (!apiKey) setTimeout(autoCoach, 350); }  // 건너뛰어도 키 없이 홈으로 가지 않게
+  if ((window.history.state?.d || 0) > 0) goBack(); else { setRoot(!apiKey ? 'setup' : 'menu'); if (!apiKey) setTimeout(autoCoach, 350); }  // 건너뛰어도 키 없이 홈으로 가지 않게
 }
 async function sayAnswer(skip, text) {  // 말하기 답 채점 → 다음 난이도 정하기 (잘하면 두 단계 위, 어려워하면 아래)
   if (obs.busy) return;
@@ -3984,7 +4017,7 @@ $('obbody').onclick = e => {
     return setTimeout(() => {  // 한 번 누르면 바로 다음으로
       obs.busy = false;
       if (!obs || obs.step !== 'start') return;
-      const gate = !apiKey ? 'setup' : !permsDone() ? 'perm' : null;  // 테스트 전에 API 키와 마이크부터 (말하기 문제에 둘 다 필요)
+      const gate = !apiKey ? 'setup' : null;  // 테스트 전에 API 키부터 (마이크는 말하기 문제에서 처음 누를 때 물어봄)
       if (!gate) return obGo('vocab');
       localStorage.setItem('obpre', JSON.stringify({ goals: obs.goals, start: obs.start }));  // 다녀와서 이어가려고 잠깐 저장
       obs = null;
@@ -4030,23 +4063,27 @@ $('obnext').onclick = () => {
   const st = obs.step;
   if (st === 'goal') obGo('start');
   else if (st === 'plan') { obResult(); obGo('result'); }
-  else if (st === 'result') {
-    ob = { lvl: obs.lvl, th: +obs.th.toFixed(2), se: +obs.se.toFixed(2), goals: obs.goals, mins: obs.mins, days: obs.days, conf: obs.conf,
-           sig: { self: obs.sig.self, vocab: +obs.sig.vocab.toFixed(2), read: +obs.sig.read.toFixed(2) }, log: obs.log, checked: false, at: dayKey,
-           lastCheck: dayKey, snoozeUntil: null, drift: 0, driftDir: 0 };
-    localStorage.setItem('ob', JSON.stringify(ob));
-    profile = profile || {};
-    profile.field = ob.goals.join(', ');  // 오늘의 표현과 튜터가 쓰는 분야
-    localStorage.setItem('profile', JSON.stringify(profile));
-    if ((window.history.state?.d || 0) > 0) toast('레벨을 저장했어요');
-    obDone();
-  }
+  else if (st === 'result') saveOb(true);
 };
+function saveOb(call) {  // 레벨 테스트 결과 저장. 처음이면 첫 통화로 이어짐
+  const first = !ob && (window.history.state?.d || 0) === 0;
+  ob = { lvl: obs.lvl, th: +obs.th.toFixed(2), se: +obs.se.toFixed(2), goals: obs.goals, mins: obs.mins, days: obs.days, conf: obs.conf,
+         sig: { self: obs.sig.self, vocab: +obs.sig.vocab.toFixed(2), read: +obs.sig.read.toFixed(2) }, log: obs.log, checked: false, at: dayKey,
+         lastCheck: dayKey, snoozeUntil: null, drift: 0, driftDir: 0 };
+  localStorage.setItem('ob', JSON.stringify(ob));
+  profile = profile || {};
+  profile.field = ob.goals.join(', ');  // 오늘의 표현과 튜터가 쓰는 분야
+  localStorage.setItem('profile', JSON.stringify(profile));
+  if ((window.history.state?.d || 0) > 0) toast('레벨을 저장했어요');
+  obDone();
+  if (first && call) $('m-call').click();  // 같은 누름 안에서 열어야 아이폰에서 소리가 남
+}
 $('obback').onclick = () => {
   const st = obs.step;
   if (st === 'goal') goBack(); else if (st === 'start') obGo('goal'); else if (st === 'result') obGo('plan');
 };
 $('obskip').onclick = () => {
+  if (obs && obs.step === 'result') return saveOb(false);  // 결과는 저장하고 홈으로
   ob = { skipped: true };
   localStorage.setItem('ob', JSON.stringify(ob));
   obDone();
@@ -4440,10 +4477,10 @@ function unitStatus(u) {
   const c = cu(u.id);
   return c.done ? 'done' : (c.used.length || c.turns || c.quiz !== null || c.seen) ? 'progress' : 'new';
 }
-function recUnit() {  // 목표에 맞는 아직 안 한 유닛을 먼저 추천
+function recUnit() {  // 오늘의 수업 순서: 하던 유닛 → 내 목표 유닛 → 나머지 (교재 순서)
   const goals = (profile && profile.field) || (ob && ob.goals && ob.goals.join(',')) || '';
   const open = units().filter(u => !cu(u.id).done);
-  return open.find(u => u.goals.some(g => g !== '일상 대화' && goals.includes(g))) || open[0] || null;
+  return open.find(u => unitStatus(u) === 'progress') || open.find(u => u.goals.some(g => g !== '일상 대화' && goals.includes(g))) || open[0] || null;
 }
 function courseStats() {
   const us = units(), done = us.filter(u => cu(u.id).done).length, qs = us.map(u => cu(u.id).quiz).filter(q => q !== null);

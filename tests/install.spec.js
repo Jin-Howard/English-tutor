@@ -53,6 +53,34 @@ test.describe('안드로이드', () => {
   });
 });
 
+test.describe('삼성 인터넷', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36' });
+
+  test('크롬으로 열기가 먼저, 크롬이 없을 때의 삼성 인터넷 순서도 함께', async ({ page }) => {
+    await seed(page, NEW);
+    await open(page);
+    await expect(page.locator('#ig-t')).toHaveText('크롬에서 열어 주세요');
+    await expect(page.locator('#ig-chrome')).toBeVisible();
+    await expect(page.locator('#ig-steps li').first()).toContainText('메뉴(≡)');
+    await fakePrompt(page);  // 삼성 인터넷이 설치 신호를 보내도 크롬 유도가 우선
+    await expect(page.locator('#ig-go')).toBeHidden();
+    await expect(page.locator('#ig-chrome')).toBeVisible();
+  });
+
+  test('키가 있는 사용자는 홈 배너에 삼성 인터넷 설치 순서', async ({ page }) => {
+    await seed(page);
+    await open(page);
+    await expect(page.locator('#install small')).toHaveText('메뉴(≡) → 현재 페이지 추가 → 홈 화면', { timeout: 8000 });
+  });
+});
+
+test('크롬으로 여는 주소: 크롬 지정, 없으면 같은 주소로', async ({ page }) => {
+  await seed(page, NEW);
+  await open(page);
+  const u = await page.evaluate(() => chromeUrl('https://jin-howard.github.io/English-tutor/'));
+  expect(u).toBe('intent://jin-howard.github.io/English-tutor/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fjin-howard.github.io%2FEnglish-tutor%2F;end');
+});
+
 test.describe('아이폰', () => {
   test.use({ userAgent: IPH });
 

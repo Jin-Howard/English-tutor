@@ -1,5 +1,5 @@
 // 실시간 통화: Gemini Live API (gemini-3.8-live) 웹소켓 직접 연결. 통화 버튼을 누를 때만 불러옴
-// 소리: 마이크 16kHz PCM16 보냄, 답 24kHz PCM16 받음. 자막은 서버 받아쓰기 사용
+// 소리: 마이크 16kHz PCM16 보냄, 답 24kHz PCM16 받음(재생 처리기 하나로 끊김 없이 재생). 자막은 서버 받아쓰기 사용
 window.LiveCall = (() => {
   const MODEL = 'models/gemini-3.8-live';
   const URL_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
@@ -32,6 +32,45 @@ window.LiveCall = (() => {
     }
   }
   registerProcessor('cap', Cap);`;
+  // 재생 처리기: 튜터 소리를 긴 버퍼 하나에 이어 붓고, 재생기 하나가 쉬지 않고 꺼내 읽음 (조각마다 재생기를 만들면 이음새에서 지직거림)
+  const PLAYER = `class Play extends AudioWorkletProcessor {
+    constructor() {
+      super();
+      this.N = 1 << 21; this.b = new Float32Array(this.N);  // 고리 버퍼 (약 87초)
+      this.w = 0; this.r = 0; this.st = ${OUT_RATE} / sampleRate;  // 쓴 위치, 읽는 위치(소수), 한 칸마다 읽는 양
+      this.on = false; this.wait = 0; this.pre = ${JITTER}; this.g = 1; this.cut = 0; this.cutN = 1; this.last = 0;
+      this.port.onmessage = e => {
+        const d = e.data, M = this.N - 1;
+        if (d.pcm) { for (let i = 0; i < d.pcm.length; i++) this.b[(this.w + i) & M] = d.pcm[i]; this.w += d.pcm.length; }
+        else if (d.trim) {  // 턴 끝 잡음 구간을 0으로 (이미 읽은 곳은 그대로)
+          const lo = Math.ceil(this.r) + 3, s = Math.max(d.trim[0], lo), z = Math.min(d.trim[1], this.w), F = ${Math.round(OUT_RATE * 0.004)};
+          for (let i = Math.max(lo, s - F); i < z; i++) this.b[i & M] *= i < s ? (s - i) / F : 0;
+        }
+        else if (d.cut) { if (this.on) this.cutN = this.cut = Math.max(1, Math.round(d.cut * sampleRate)); else { this.r = this.w; this.wait = 0; } }
+      };
+    }
+    process(_, outs) {
+      const o = outs[0][0], b = this.b, M = this.N - 1;
+      for (let k = 0; k < o.length; k++) {
+        let v = 0;
+        if (!this.on && this.w - this.r > 3 && (this.wait += 1 / sampleRate) >= this.pre) { this.on = true; this.g = 0; this.pre = ${JITTER}; }  // 잠깐 모았다가 재생 (인터넷 출렁임 대비)
+        if (this.on) {
+          if (this.r + 3 > this.w) { this.on = false; this.wait = 0; this.pre = ${REBUF}; this.port.postMessage({ dry: 1 }); }  // 다 읽음
+          else {
+            const i = Math.floor(this.r), f = this.r - i, a = b[(i - 1) & M], p = b[i & M], c = b[(i + 1) & M], d = b[(i + 2) & M];
+            v = p + 0.5 * f * (c - a + f * (2 * a - 5 * p + 4 * c - d + f * (3 * (p - c) + d - a)));  // 4점 보간: 24kHz를 기기 속도로
+            if (this.g < 1) { this.g = Math.min(1, this.g + 250 / sampleRate); v *= this.g; }  // 시작 4ms는 서서히 (틱 방지)
+            if (this.cut) { v *= this.cut / this.cutN; if (!--this.cut) { this.on = false; this.r = this.w; this.wait = 0; } }  // 끼어들면 30ms 동안 줄이고 멈춤
+            this.r += this.st;
+          }
+        }
+        if (!this.on) { this.last *= 0.97; v = this.last; } else this.last = v;  // 멈춘 순간 마지막 값에서 0으로 부드럽게 (뚝 방지)
+        o[k] = v;
+      }
+      return true;
+    }
+  }
+  registerProcessor('play', Play);`;
   const LIVE_RULE = ['',
     'Level 1: speak slowly in very short sentences (max 6 words) with basic words. Ask yes/no or either/or questions. If the learner is stuck, give one short sentence to repeat.',
     'Level 2: short everyday sentences (max 10 words). If the learner is stuck, offer a model sentence.',
@@ -39,8 +78,8 @@ window.LiveCall = (() => {
     'Level 4: natural speed; common idioms are fine.',
     'Level 5: native speed with idioms and nuance; do not simplify.'];
 
-  let spoke = 0, ws, ctx, stream, src, node, sink, out, ana, raf, timer, wake = null, attempt = 0, rest = null, lastChunk = null, gated = 0, lastAct = 0, nudges = 0, gateT = 0, echo = 0, loud = 0, pre = [], under = 0, cuts = 0, meT = 0, wantLat = false, lat = [];
-  let ready = false, ended = true, muted = false, t0 = 0, playAt = 0, playing = [], lines = [], tokens = 0;
+  let spoke = 0, ws, ctx, stream, src, node, sink, out, ana, raf, timer, wake = null, attempt = 0, rest = null, tail = null, player = null, wpos = 0, turnDone = true, gated = 0, lastAct = 0, nudges = 0, gateT = 0, echo = 0, loud = 0, pre = [], under = 0, cuts = 0, meT = 0, wantLat = false, lat = [];
+  let ready = false, ended = true, muted = false, t0 = 0, speaking = false, lines = [], tokens = 0;
   const $c = id => document.getElementById(id);
   const DEBUG = /[?&]debug/.test(location.search);  // 주소 끝에 ?debug 를 붙이면 통화 진단 숫자 표시
 
@@ -157,7 +196,7 @@ window.LiveCall = (() => {
     $c('cl-mute').onclick = () => setMute(!muted);
     $c('cl-slow').onclick = () => setSlow(!slow);
     d.querySelector('.cl-orb').onclick = () => {  // 튜터가 말할 때 누르면 바로 멈추고 내 말을 들음 (시끄러운 곳에서 끼어들기)
-      if (!playing.length) return;
+      if (!speaking) return;
       flush();
       gateT = performance.now() + 4000;
       setState('listen');
@@ -274,54 +313,46 @@ window.LiveCall = (() => {
     }
     return { cut, tail };
   }
-  function play(b64) {
+  function play(b64) {  // 받은 조각: 숫자로 바꾸고 잡음을 지운 뒤 재생 처리기에 이어 붓기
     let bin = atob(b64);
     if (rest !== null) { bin = rest + bin; rest = null; }  // 조각이 샘플 중간에서 잘려 오면 다음 조각과 이어 붙임 (지직 방지)
     if (bin.length & 1) { rest = bin[bin.length - 1]; bin = bin.slice(0, -1); }
     const n = bin.length >> 1;
-    if (!n) return;
-    const buf = ctx.createBuffer(1, n, OUT_RATE), ch = buf.getChannelData(0);
+    if (!n || !player) return;
+    const ch = new Float32Array(n);
     for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 0x8000) v -= 0x10000; ch[i] = v / 32768; }
-    const g = gate(ch, true, !playing.length && playAt < ctx.currentTime + 0.01);  // 말 시작 조각이면 맨 앞 잡음도 지움
+    const g = gate(ch, true, !speaking && turnDone);  // 새 턴의 첫 조각이면 맨 앞 잡음도 지움
     gated += g.cut;
-    const now = ctx.currentTime, gap = playAt < now + 0.01;
-    if (gap) {  // 새 말 시작이거나 조각이 늦게 옴: 잠깐 모았다가 재생, 첫 3ms는 부드럽게 시작 (틱 방지)
-      if (playing.length) { under++; playAt = now + REBUF; } else playAt = now + JITTER;  // under: 진단용 끊김 횟수
-      const f = Math.min(n, Math.round(OUT_RATE * 0.003));
-      for (let i = 0; i < f; i++) ch[i] *= i / f;
-    }
-    const s = ctx.createBufferSource();
-    s.buffer = buf;
-    s.connect(out);
-    s.start(playAt);
-    lastChunk = g.tail ? { at: playAt + g.tail[0] / OUT_RATE, end: playAt + buf.duration } : null;  // 턴이 끝나면 끝 덩어리를 소리 줄여 지움
-    playAt += buf.duration;
-    playing.push(s);
-    s.onended = () => { playing = playing.filter(x => x !== s); if (!playing.length && !ended && ready) { setState('listen'); lastAct = performance.now(); } };
+    tail = g.tail ? [wpos + g.tail[0], wpos + n] : null;  // 턴이 끝나면 이 끝 덩어리를 지움
+    wpos += n;
+    player.port.postMessage({ pcm: ch }, [ch.buffer]);
+    speaking = true;
+    turnDone = false;
     if (wantLat && meT) { wantLat = false; const d = (performance.now() - meT) / 1000; lat.push(+d.toFixed(2)); $c('cl-lat').textContent = `반응 약 ${d.toFixed(1)}초`; }
     setState('speak');
   }
-  function muteTail() {  // 턴 마지막 조각 끝의 잡음 덩어리: 아직 재생 전이면 그 구간만 볼륨 0
-    const t = lastChunk; lastChunk = null;
-    if (!t || !ctx || !out || t.at < ctx.currentTime + 0.01) return;
-    out.gain.setValueAtTime(1, t.at - 0.004);
-    out.gain.linearRampToValueAtTime(0, t.at);
-    out.gain.setValueAtTime(0, t.end);
-    out.gain.linearRampToValueAtTime(1, t.end + 0.01);
+  function onPlay(e) {  // 재생 처리기가 다 읽었다고 알림
+    if (!e.data.dry) return;
+    if (!turnDone) under++;  // 턴 중간에 비면 조각이 늦게 온 것 (진단용 끊김 횟수)
+    if (!speaking) return;
+    speaking = false;
+    if (!ended && ready) { setState('listen'); lastAct = performance.now(); }
+  }
+  function muteTail() {  // 턴 마지막 조각 끝의 잡음 덩어리: 아직 재생 전이면 그 구간만 지움
+    const t = tail; tail = null; turnDone = true;
+    if (!t || !player) return;
+    player.port.postMessage({ trim: t });
     gated++;
   }
-  function flush(soft) {  // 끼어들거나 끊으면 튜터 말을 멈춤. 0.03초 동안 줄인 뒤 멈춰서 뚝 소리가 안 남
-    const list = playing;
-    playing = [];
-    playAt = 0;
-    rest = null;
-    if (!ctx || !out) return;
-    const t = ctx.currentTime;
-    out.gain.cancelScheduledValues(t);
-    out.gain.setValueAtTime(out.gain.value, t);
-    out.gain.linearRampToValueAtTime(0, t + FADE);
-    list.forEach(s => { s.onended = null; try { s.stop(t + FADE + 0.01); } catch (e) {} });
-    out.gain.setValueAtTime(1, t + FADE + 0.02);
+  function flush() {  // 끼어들거나 끊으면 튜터 말을 멈춤. 0.03초 동안 줄인 뒤 멈춰서 뚝 소리가 안 남
+    speaking = false; rest = null; tail = null; turnDone = true;
+    if (player) player.port.postMessage({ cut: FADE });
+  }
+  async function loadMods() {  // 마이크·재생 처리기를 이 소리 장치에 한 번만 등록 (다시 걸기에서 두 번 등록하면 오류)
+    if (ctx.__et) return;
+    const url = URL.createObjectURL(new Blob([WORKLET, PLAYER], { type: 'application/javascript' }));
+    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+    ctx.__et = true;
   }
 
   // ===== 말하기 속도: Live 음성은 배속 값이 없어 지시문으로 조절 (재생 속도를 바꾸면 목소리 높이가 변함) =====
@@ -340,12 +371,12 @@ window.LiveCall = (() => {
     toastIn(on ? '다음 대답부터 천천히 말해요' : '다음 대답부터 원래 속도로 말해요');
   }
   function idleCheck() {  // 튜터 말이 끝난 뒤 조용하면 먼저 안부 (음소거 중이면 일부러 조용한 거라 안 함). 오래 조용하면 자동 종료
-    if (lastAct && !playing.length && !ended && performance.now() - lastAct >= IDLE_END * 1000) {
+    if (lastAct && !speaking && !ended && performance.now() - lastAct >= IDLE_END * 1000) {
       endCall();
       if (typeof toast === 'function') toast('대화가 없어서 통화를 마쳤어요', 3000);
       return;
     }
-    if (!lastAct || playing.length || muted || nudges >= IDLE_MAX || !ws || ws.readyState !== 1) return;
+    if (!lastAct || speaking || muted || nudges >= IDLE_MAX || !ws || ws.readyState !== 1) return;
     if (performance.now() - lastAct < IDLE_SEC * 1000) return;
     nudges++;
     lastAct = performance.now();
@@ -507,7 +538,7 @@ Rules:
     micLv = muted ? 0 : lv;
     if (!ready || muted || !ws || ws.readyState !== 1) return;
     const now = performance.now(), send = d => ws.send(JSON.stringify({ realtimeInput: { audio: { data: d, mimeType: 'audio/pcm;rate=16000' } } }));
-    if (playing.length && now > gateT) {
+    if (speaking && now > gateT) {
       const th = Math.max(GATE_MIN, echo * GATE_X);
       loud = lv > th ? loud + 1 : 0;
       if (loud < SUSTAIN) {  // 아직 울림으로 봄: 보내지 않고 울림 크기만 학습, 앞부분은 잠깐 보관
@@ -522,8 +553,8 @@ Rules:
       pre = [];
       return;
     }
-    if (playing.length && lv > Math.max(GATE_MIN, echo * GATE_X)) gateT = now + HOLD;  // 말하는 동안 계속 열어 둠
-    if (!playing.length) { echo *= .98; loud = 0; pre = []; if (lv > GATE_MIN) lastAct = performance.now(); }  // 말소리가 나면 침묵 아님
+    if (speaking && lv > Math.max(GATE_MIN, echo * GATE_X)) gateT = now + HOLD;  // 말하는 동안 계속 열어 둠
+    if (!speaking) { echo *= .98; loud = 0; pre = []; if (lv > GATE_MIN) lastAct = performance.now(); }  // 말소리가 나면 침묵 아님
     send(b64);
   }
   async function startMic() {
@@ -535,10 +566,7 @@ Rules:
     sink.gain.value = 0;
     sink.connect(ctx.destination);
     try {
-      if (!ctx.audioWorklet) throw 0;
-      const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
-      await ctx.audioWorklet.addModule(url);
-      URL.revokeObjectURL(url);
+      if (!ctx.__et) throw 0;
       node = new AudioWorkletNode(ctx, 'cap');
       node.port.onmessage = e => { const u = new Uint8Array(e.data.pcm); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); sendPcm(btoa(s), e.data.lv); };
     } catch (e) {  // 오래된 브라우저: 예전 방식 (작은 묶음으로 지연 줄임)
@@ -551,7 +579,7 @@ Rules:
   function meter() {  // 테두리 크기: 튜터가 말하면 튜터 소리, 아니면 내 마이크
     if (ended || !ctx) return;
     let v = micLv * 6;
-    if (playing.length && ana) {
+    if (speaking && ana) {
       const a = new Uint8Array(ana.fftSize);
       ana.getByteTimeDomainData(a);
       let s = 0;
@@ -581,7 +609,7 @@ Rules:
   }
 
   async function begin() {
-    ended = false; attempt = 0; spoke = 0; lastAct = 0; nudges = 0; gated = 0; lastChunk = null; echo = 0; loud = 0; pre = []; under = 0; cuts = 0; lines = []; tokens = 0; playAt = 0; lat = []; meT = 0; wantLat = false;
+    ended = false; attempt = 0; spoke = 0; lastAct = 0; nudges = 0; gated = 0; tail = null; turnDone = true; echo = 0; loud = 0; pre = []; under = 0; cuts = 0; lines = []; tokens = 0; lat = []; meT = 0; wantLat = false;
     setMute(false);
     slow = false;
     $c('cl-slow').classList.remove('on');
@@ -608,6 +636,14 @@ Rules:
       idleCheck();
       if (muted && !ended && performance.now() - mutedAt > IDLE_END * 1000) { endCall(); if (typeof toast === 'function') toast('음소거가 오래 이어져서 통화를 마쳤어요', 3000); }  // 음소거로 방치해도 통화가 계속 열려 있지 않게
     }, 1000);
+    try {  // 재생 처리기 (한 번 만들면 다시 걸기에서도 그대로 씀)
+      await loadMods();
+      if (!player) { player = new AudioWorkletNode(ctx, 'play', { numberOfInputs: 0, outputChannelCount: [1] }); player.port.onmessage = onPlay; player.connect(out); }
+    } catch (e) {
+      stop();
+      setState('fail');
+      return note('이 브라우저에서는 통화를 쓸 수 없어요. 크롬 최신 버전에서 열어 주세요.');
+    }
     try { await startMic(); meter(); }
     catch (e) {
       stop();
@@ -641,7 +677,7 @@ Rules:
     stop();
     if (ctx) { ctx.close().catch(() => {}); ctx = null; }
     if (typeof setAudioSession === 'function') setAudioSession('playback');  // 통화가 끝나면 다시 미디어 채널
-    out = ana = null;
+    out = ana = player = null;
     $c('call').classList.remove('on', 'first', 'wait', 'listen', 'speak', 'fail', 'report');
     $c('cl-time').textContent = '통화 준비';
     if (typeof paintMenu === 'function') paintMenu();  // 홈의 오늘 목표 바로 반영
@@ -657,5 +693,5 @@ Rules:
     if (!localStorage.getItem('livenote')) { $c('call').classList.add('first'); return; }
     begin();
   }
-  return { open, close, active: () => !ended, _test: { gate, idleEnd: () => IDLE_END, endState: () => ended, setMuted: (on, ago) => { setMute(on); mutedAt = performance.now() - ago; }, endCall, report, keepFixes, setLines: v => { lines = v; }, setSpoke: v => { spoke = v; }, idle: () => [lastAct, nudges], idleCheck, setAct: v => { lastAct = v; }, down, toB64, sys, pace, sendPcm, fake: on => { playing = on ? [{}] : []; gateT = 0; loud = 0; pre = []; }, echo: () => echo, ready: () => ready } };  // 검사용
+  return { open, close, active: () => !ended, _test: { gate, idleEnd: () => IDLE_END, endState: () => ended, setMuted: (on, ago) => { setMute(on); mutedAt = performance.now() - ago; }, endCall, report, keepFixes, setLines: v => { lines = v; }, setSpoke: v => { spoke = v; }, idle: () => [lastAct, nudges], idleCheck, setAct: v => { lastAct = v; }, down, toB64, sys, pace, sendPcm, fake: on => { speaking = !!on; gateT = 0; loud = 0; pre = []; }, echo: () => echo, ready: () => ready, PLAYER } };  // 검사용
 })();

@@ -4,10 +4,10 @@ const { test, expect, seed, fakeLive, open } = require('./helpers');
 async function startCall(page, opts) {
   await seed(page);
   await fakeLive(page, opts);
-  await page.addInitScript(() => {  // 재생 버퍼 기록 (소리 복원 검사용)
-    const cb = BaseAudioContext.prototype.createBuffer;
+  await page.addInitScript(() => {  // 재생 처리기로 보낸 조각 기록 (소리 복원 검사용)
+    const pm = MessagePort.prototype.postMessage;
     window.__bufs = [];
-    BaseAudioContext.prototype.createBuffer = function (c, n, r) { const b = cb.call(this, c, n, r); if (r === 24000) window.__bufs.push(b); return b; };
+    MessagePort.prototype.postMessage = function (m, t) { if (m && m.pcm) window.__bufs.push(Array.from(m.pcm)); return pm.call(this, m, t); };
   });
   await open(page);
   await page.click('#m-call');
@@ -30,7 +30,7 @@ test('쪼개져 온 소리를 오차 없이 이어 붙임', async ({ page }) => 
   await startCall(page);
   await expect.poll(() => page.evaluate(() => window.__bufs.length)).toBe(3);
   const bad = await page.evaluate(() => {
-    const all = []; window.__bufs.forEach(b => all.push(...b.getChannelData(0)));
+    const all = []; window.__bufs.forEach(b => all.push(...b));
     let n = 0;
     for (let i = 200; i < all.length; i++) { const v = Math.round(Math.sin(i / 10) * 8000) & 0xffff; if (Math.abs(all[i] - (v >= 0x8000 ? v - 0x10000 : v) / 32768) > 1e-4) n++; }
     return [all.length, n];
@@ -182,4 +182,47 @@ test('음소거로 오래 두면 통화 자동 종료', async ({ page }) => {
   await page.waitForFunction(() => LiveCall._test.ready());
   await page.evaluate(() => LiveCall._test.setMuted(true, LiveCall._test.idleEnd() * 1000 + 1000));
   await expect(page.locator('#call')).not.toHaveClass(/\bon\b/, { timeout: 3000 });
+});
+
+// 재생 처리기를 페이지에서 직접 돌려 봄 (오디오 장치 없이 같은 코드를 128칸씩 실행)
+async function runPlayer(page, steps) {
+  return page.evaluate(steps => {
+    const got = [];
+    const sampleRate = 48000;
+    class AudioWorkletProcessor { constructor() { this.port = { postMessage: m => got.push(m) }; } }
+    let P;
+    new Function('AudioWorkletProcessor', 'registerProcessor', 'sampleRate', LiveCall._test.PLAYER)(AudioWorkletProcessor, (n, c) => { P = c; }, sampleRate);
+    const p = new P(), out = [];
+    const sine = (a, b) => { const x = new Float32Array(b - a); for (let i = a; i < b; i++) x[i - a] = Math.sin(2 * Math.PI * 220 * i / 24000) * 0.5; return x; };
+    for (const s of steps) {
+      if (s.pcm) p.port.onmessage({ data: { pcm: sine(s.pcm[0], s.pcm[1]) } });
+      if (s.cut) p.port.onmessage({ data: { cut: s.cut } });
+      for (let k = 0; k < (s.run || 0); k++) { const o = new Float32Array(128); p.process([], [[o]]); out.push(...o); }
+    }
+    let jump = 0, start = -1;
+    for (let i = 1; i < out.length; i++) { jump = Math.max(jump, Math.abs(out[i] - out[i - 1])); if (start < 0 && Math.abs(out[i]) > 1e-3) start = i; }
+    return { jump, start, dry: got.filter(m => m.dry).length, len: out.length, tail: Math.abs(out[out.length - 1]) };
+  }, steps);
+}
+
+test('재생 처리기: 홀수 길이 조각을 이음새 튐 없이 이어서 재생', async ({ page }) => {
+  await startCall(page);
+  // 0.6초 사인파를 길이가 제각각인 6조각으로 보내고 1초 재생
+  const cuts = [0, 997, 2498, 2831, 6832, 9035, 14400];
+  const r = await runPlayer(page, [...cuts.slice(1).map((e, i) => ({ pcm: [cuts[i], e] })), { run: 375 }]);
+  // 220Hz, 진폭 0.5, 48kHz에서 이웃 샘플 차이는 최대 약 0.0144. 이음새에서 튀면 이보다 훨씬 커짐
+  expect(r.jump).toBeLessThan(0.02);
+  expect(r.start).toBeGreaterThan(48000 * 0.14);  // 0.15초 모았다가 시작
+  expect(r.dry).toBe(1);  // 다 읽으면 한 번 알림
+  expect(r.tail).toBeLessThan(1e-3);  // 끝은 0으로 내려옴
+});
+
+test('재생 처리기: 조각이 늦게 와도, 끼어들어 끊어도 튀는 소리 없음', async ({ page }) => {
+  await startCall(page);
+  const late = await runPlayer(page, [{ pcm: [0, 6000] }, { run: 150 }, { pcm: [6000, 12000] }, { run: 200 }]);  // 첫 조각을 다 읽은 뒤 다음 조각 도착
+  expect(late.jump).toBeLessThan(0.02);
+  expect(late.dry).toBe(2);  // 중간에 한 번 비고, 끝에서 한 번
+  const cut = await runPlayer(page, [{ pcm: [0, 24000] }, { run: 120 }, { cut: 0.03 }, { run: 40 }]);  // 말하는 중에 끊기
+  expect(cut.jump).toBeLessThan(0.02);
+  expect(cut.tail).toBeLessThan(1e-3);
 });

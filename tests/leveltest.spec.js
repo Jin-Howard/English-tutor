@@ -1,5 +1,5 @@
 // 레벨 테스트: 단어, 문장, 말하기 화면과 말하기 녹음 흐름
-const { test, expect, seed, mockAI, open } = require('./helpers');
+const { test, expect, seed, mockAI, fakeLive, open } = require('./helpers');
 
 async function toOnb(page) {  // 레벨 테스트 화면으로 (화면 전환이 끝나 첫 단계가 그려질 때까지)
   await page.evaluate(() => show('onb'));
@@ -35,4 +35,33 @@ test('말하기: 녹음 → 받아쓰기 → 확인', async ({ page }) => {
   await mic();
   await expect.poll(() => page.evaluate(() => obs.sp.ui)).toBe('check');
   expect(await page.evaluate(() => obs.sp.said)).toBe('I went to the cafe yesterday.');
+});
+
+// 처음 온보딩 마지막: 결과 화면에서 바로 첫 통화, 또는 홈으로
+async function toResult(page) {
+  await seed(page, { user: { profile: { age: '30', gender: '', field: '병원' }, gkey: 'TESTKEY', ob: null } });
+  await open(page);
+  await page.waitForFunction(() => typeof obs !== 'undefined' && obs && obs.step === 'goal');
+  await page.evaluate(() => {
+    Object.assign(obs, { goals: ['병원'], lvl: 2, th: 2.1, se: 0.4, conf: 'ok', range: [2, 2], sig: { self: 1, vocab: 2.1, read: 2.0 }, log: [] });
+    obs.step = 'result'; renderOb(false);
+  });
+}
+
+test('처음 레벨 테스트 결과: 튜터와 첫 통화하기로 끝남', async ({ page }) => {
+  await fakeLive(page);
+  await toResult(page);
+  await expect(page.locator('#obnext')).toHaveText('튜터와 첫 통화하기');
+  await expect(page.locator('#obskip')).toHaveText('홈으로 갈게요');
+  await page.click('#obnext');
+  await expect(page.locator('#call')).toHaveClass(/\bon\b/);  // 첫 통화 화면
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ob')).lvl)).toBe(2);
+});
+
+test('처음 레벨 테스트 결과: 홈으로 갈게요는 저장하고 홈으로', async ({ page }) => {
+  await toResult(page);
+  await page.click('#obskip');
+  await expect(page.locator('#menu')).toBeVisible();
+  expect(await page.locator('#call.on').count()).toBe(0);  // 통화는 안 열림
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ob')).lvl)).toBe(2);
 });
