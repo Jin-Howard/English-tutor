@@ -483,6 +483,15 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .pwgate .copyr { position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0; }
   .pwshake { animation: pwshake .35s; }
   @keyframes pwshake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  /* 설치 먼저 화면: 비밀번호 화면 틀을 재사용, 그보다 위에 뜸 */
+  .igate { z-index: 65; }
+  .igsteps { margin: 0 0 6px; padding: 0; list-style: none; text-align: left; counter-reset: ig; }
+  .igsteps:empty { display: none; }
+  .igsteps li { position: relative; margin-top: 8px; padding: 13px 14px 13px 48px; border-radius: 16px; background: var(--surface2); font-size: 14.5px; line-height: 1.5; counter-increment: ig; }
+  .igsteps li::before { content: counter(ig); position: absolute; left: 14px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 12px; background: var(--accent); color: #111; font-size: 13px; font-weight: 800; line-height: 24px; text-align: center; }
+  .igi { display: inline-flex; vertical-align: -3px; }
+  #ig-go { margin-top: 4px; }
+  .iglink { display: block; margin: 14px auto 0; padding: 8px 12px; border: 0; background: none; color: var(--sub); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
   #qrimg { margin-bottom: 14px; padding: 12px; border-radius: 16px; background: #fff; }  /* 다크 모드에서도 QR은 흰 바탕 (카메라 인식용) */
   #qrimg svg { display: block; width: 100%; height: auto; }
   .banner.howto { border-style: solid; }
@@ -1282,8 +1291,8 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
     <section class="spg only-set" data-sp="share">
     <div class="group">
       <div class="g-blk">
-        <div class="shrow"><button type="button" id="sharebtn" class="pill"><span class="ic"></span>링크 보내기</button><button type="button" id="qrbtn" class="pill ghost"><span class="ic"></span>QR 코드</button></div>
-        <p class="hint">카카오톡으로 보내도 크롬으로 열려요. 옆에 있다면 QR을 찍게 해 주세요.</p>
+        <div class="shrow"><button type="button" id="sharebtn" class="pill"><span class="ic"></span>설치 링크 보내기</button><button type="button" id="qrbtn" class="pill ghost"><span class="ic"></span>QR 코드</button></div>
+        <p class="hint">받은 사람이 링크를 열면 바로 앱 설치 화면이 나와요. 카카오톡으로 보내도 크롬으로 열려요. 옆에 있다면 QR을 찍게 해 주세요.</p>
       </div>
     </div>
     </section>
@@ -1438,6 +1447,17 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
     <div class="pwfield"><input id="pwin" type="password" autocomplete="current-password" placeholder="비밀번호" enterkeyhint="go"><button type="button" id="pweye" aria-label="비밀번호 보기"></button></div>
     <p id="pwerr" class="pwerr"></p>
     <button type="button" id="pwok" class="pill wide">시작하기</button>
+  </div>
+  <p class="copyr">© 2026 Jin Howard. All rights reserved.</p>
+</div>
+<div id="igate" class="pwgate igate" role="dialog" aria-modal="true" aria-labelledby="ig-t">
+  <div class="pwbox">
+    <span class="pwic" id="igic"></span>
+    <h2 id="ig-t">앱으로 설치해 주세요</h2>
+    <p id="ig-p" class="pwsub">설치한 앱에서 시작하면 API 키를 한 번만 넣으면 돼요.</p>
+    <ol id="ig-steps" class="igsteps"></ol>
+    <button type="button" id="ig-go" class="pill wide">앱 설치하기</button>
+    <button type="button" id="ig-web" class="iglink">설치 없이 웹에서 쓰기</button>
   </div>
   <p class="copyr">© 2026 Jin Howard. All rights reserved.</p>
 </div>
@@ -3423,7 +3443,7 @@ $('pwin').onkeydown = e => { if (e.key === 'Enter') $('pwok').click(); };
 $('pwin').oninput = () => { $('pwerr').textContent = ''; };
 checkPass();
 
-// 친구에게 소개: 폰의 공유 창(카카오톡 등)으로 링크 보내기, QR 보여주기
+// 친구에게 소개: 폰의 공유 창(카카오톡 등)으로 설치 링크 보내기, QR 보여주기 (열면 설치 화면부터)
 const APP_URL = location.origin + location.pathname;  // 주소 뒤 ?, # 은 뺀 앱 주소
 const I_SHARE = icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>');
 const I_QR = icon('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>');
@@ -3431,7 +3451,7 @@ $('sharebtn').querySelector('.ic').innerHTML = sz(I_SHARE, 18);
 $('qrbtn').querySelector('.ic').innerHTML = sz(I_QR, 18);
 $('sharebtn').onclick = async () => {
   try {
-    if (navigator.share) return await navigator.share({ title: 'AI E-Tutor', text: 'AI 튜터랑 영어로 대화하는 앱이에요. 눌러서 열어 보세요!', url: APP_URL });
+    if (navigator.share) return await navigator.share({ title: 'AI E-Tutor', text: 'AI 튜터랑 영어로 대화하는 앱이에요. 링크를 열고 앱을 설치해 주세요!', url: APP_URL });
   } catch (e) { if (e.name === 'AbortError') return; }  // 공유 창을 그냥 닫은 경우
   try { await navigator.clipboard.writeText(APP_URL); toast('링크를 복사했어요. 카카오톡에 붙여넣어 주세요', 3000); }  // 공유 창이 없는 브라우저
   catch (e) { toast(APP_URL, 6000); }
@@ -3464,11 +3484,13 @@ const installClosed = () => Date.now() - Number(localStorage.getItem('installx')
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installEv = e;
+  localStorage.removeItem('installed');  // 설치 창이 뜬다 = 지금은 설치 안 된 상태 (지웠다 다시 받는 경우)
+  if (gateOn()) gatePaint();
   $('install').classList.remove('howto');
   $('install').querySelector('.mt').innerHTML = installTx;
   if (!isApp() && !installClosed()) $('install').style.display = 'block';
 });
-window.addEventListener('appinstalled', () => { installEv = null; $('install').style.display = 'none'; });
+window.addEventListener('appinstalled', () => { installEv = null; localStorage.setItem('installed', '1'); $('install').style.display = 'none'; if (gateOn()) gatePaint(); });
 $('install-x').onclick = () => { $('install').style.display = 'none'; localStorage.setItem('installx', String(Date.now())); };
 $('install-go').onclick = async () => {
   if (!installEv) return;
@@ -3498,6 +3520,38 @@ $('inapp-x').onclick = () => { $('inapp').style.display = 'none'; sessionStorage
 $('inapp-copy').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href.split('?')[0]); toast('링크를 복사했어요. 크롬에 붙여넣어 주세요', 3500); }
   catch (e) { toast('링크를 길게 눌러 복사해 주세요', 3500); }
+};
+
+// 설치 먼저: 폰 브라우저로 처음 열면 설치 화면부터 (API 키는 설치한 앱 안에서 한 번만 넣게)
+const MOBILE = IOS || /Android/i.test(UA);
+const I_IOS_SHARE = icon('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/>');
+function gateOn() { return $('igate').classList.contains('open'); }
+function gatePaint() {  // 이 기기에서 되는 설치 방법만: 설치 창 버튼 또는 순서 안내
+  const done = !!localStorage.getItem('installed'), btn = !done && !IOS && !!installEv;
+  const steps = done || btn ? [] : IOS
+    ? [`브라우저의 <b>공유 버튼</b> <span class="igi">${sz(I_IOS_SHARE, 17)}</span>을 눌러요`, '<b>홈 화면에 추가</b>를 골라요', '홈 화면의 <b>E-Tutor</b> 아이콘으로 열어요']
+    : ['오른쪽 위 <b>메뉴(⋮)</b>를 눌러요', '<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요', '홈 화면의 <b>E-Tutor</b> 아이콘으로 열어요'];
+  $('ig-t').textContent = done ? '설치됐어요' : IOS ? '홈 화면에 추가해 주세요' : '앱으로 설치해 주세요';
+  $('ig-p').textContent = done ? '홈 화면의 E-Tutor 아이콘으로 열어 주세요. 이 창은 닫아도 돼요.' : '설치한 앱에서 시작하면 API 키를 한 번만 넣으면 돼요.';
+  $('ig-steps').innerHTML = steps.map(t => `<li>${t}</li>`).join('');
+  $('ig-go').style.display = btn ? '' : 'none';
+  $('ig-web').textContent = done ? '이 창에서 계속 쓰기' : '설치 없이 웹에서 쓰기';
+}
+$('igic').innerHTML = sz(I_DL, 30);
+if (MOBILE && !isApp() && !inApp && !apiKey && !localStorage.getItem('webok')) { gatePaint(); $('igate').classList.add('open'); }  // 이미 키를 넣고 웹으로 쓰던 사람은 그대로
+$('ig-go').onclick = async () => {
+  if (!installEv) return;
+  installEv.prompt();
+  const c = await installEv.userChoice;
+  installEv = null;
+  if (c && c.outcome === 'accepted') localStorage.setItem('installed', '1');
+  gatePaint();
+};
+$('ig-web').onclick = () => {  // 설치가 안 되는 폰이거나 웹으로 쓰고 싶을 때
+  localStorage.setItem('webok', '1');
+  $('igate').classList.remove('open');
+  autoCoach();
+  permCoach();
 };
 setTimeout(() => {
   if (installEv || isApp() || inApp || installClosed() || localStorage.getItem('installed')) return;
@@ -3533,7 +3587,7 @@ function paintPerm() {
 }
 let sndOk = false, sndNo = 0;
 function permCoach() {  // 처음이면 마이크 → 소리 순서로 비춤
-  if (localStorage.getItem('permsdone') || $('perm').style.display !== 'flex' || pwOn()) return;
+  if (localStorage.getItem('permsdone') || $('perm').style.display !== 'flex' || pwOn() || gateOn()) return;
   if (!paintPerm()) openCoach('mic');
   else if (!sndOk) openCoach('snd');
 }
@@ -4260,8 +4314,8 @@ function closeCoach() {
   document.querySelectorAll('.coachpulse').forEach(x => x.classList.remove('coachpulse'));
   coachStep = '';
 }
-function autoCoach() {  // 키가 없고 설정 화면이면 처음 한 번 (앱 안 브라우저면 크롬으로 가라는 안내가 먼저)
-  if (!apiKey && !inApp && !pwOn() && !coachOn() && $('setup').style.display === 'flex' && !localStorage.getItem('coachseen')) openCoach('tour');
+function autoCoach() {  // 키가 없고 설정 화면이면 처음 한 번 (앱 안 브라우저 안내, 설치 화면이 먼저)
+  if (!apiKey && !inApp && !pwOn() && !gateOn() && !coachOn() && $('setup').style.display === 'flex' && !localStorage.getItem('coachseen')) openCoach('tour');
 }
 function pasteDone() {  // 키가 들어오면 설정 안내 끝
   if (coachStep !== 'paste') return;
