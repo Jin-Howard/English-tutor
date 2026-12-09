@@ -100,7 +100,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   html { background: var(--bg); }
   html, body { overscroll-behavior-y: contain; }  /* 아래로 당겨 새로고침되는 것 방지 */
   body { margin: 0 auto; max-width: 520px; box-sizing: border-box; height: 100vh; height: 100dvh; display: flex; flex-direction: column; font-family: var(--font);
-         background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere; }
+         background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }  /* 한글은 단어 단위로 줄바꿈, 너무 긴 단어만 쪼갬 (anywhere는 좁은 칸을 글자 하나 폭까지 줄여 세로로 깨짐) */
   html.vh body { height: var(--app-h); }  /* 실제로 보이는 높이 (첫 스크립트가 잼) */
   html, body { overscroll-behavior: none; }  /* 페이지 전체가 튕기며 밀리지 않게, 스크롤은 각 화면 안에서만 */
   @media (min-width: 560px) { body { border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
@@ -114,16 +114,16 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .screen.enter, #main.enter { animation: rise .3s cubic-bezier(.2, .8, .3, 1) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .screen > .pad { flex: 1; overflow-y: auto; }
-  .hd { flex: none; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 8px;
+  .hd { flex: none; display: grid; grid-template-columns: minmax(40px, 64px) auto minmax(40px, 64px); justify-content: space-between; align-items: center; gap: 8px;  /* 좁은 폰: 양옆 칸이 먼저 줄어듦 */
         min-height: 60px; padding: 0 14px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
   .hd > :first-child { justify-self: start; }
   .hd > :last-child { justify-self: end; }
   .hd .brand { justify-self: center; }
   .sp { width: 40px; height: 40px; }
-  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }  /* 로고 글자는 한 줄 */
   .logo { line-height: 0; }
   .logo svg { display: block; }
-  .title { font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+  .title { font-size: clamp(16px, 5.3vw, 19px); font-weight: 800; letter-spacing: -.4px; }
   .title b { color: var(--accent-text); }
   .pg { margin: 6px 0 16px; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
   .pad { padding: 18px 18px 28px; }
@@ -232,8 +232,8 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .hero .go svg { width: 16px; height: 16px; }
   .talktop { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }  /* 레벨 칩과 글로 대화를 한 줄에 */
   .talktop .lvchip { margin-bottom: 0; }
-  .ctarow { position: relative; z-index: 1; display: flex; gap: 8px; margin-top: 18px; }  /* 제목, 설명과 같은 왼쪽 선에서 시작 */
-  .cta { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 18px 0 15px; border: 0; border-radius: 999px;
+  .ctarow { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }  /* 좁으면 채팅 버튼이 아랫줄로 */  /* 제목, 설명과 같은 왼쪽 선에서 시작 */
+  .cta { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px 0 15px; border: 0; border-radius: 999px;
          font-size: 14.5px; font-weight: 800; letter-spacing: -.2px; white-space: nowrap; }
   .cta .ic { display: flex; line-height: 0; }
   .cta.main { background: var(--accent); color: #111111; box-shadow: 0 6px 14px rgba(230, 170, 0, .3); }  /* 통화: 카드와 같은 노란 계열로 조화, 그림자로 구분 */
@@ -259,7 +259,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   /* 이번 주, 오늘의 표현: 흰 카드 */
   #menu .pcard { margin: 0 0 12px; padding: 18px; border: 1px solid var(--home-line); border-radius: 22px; background: var(--home-card); box-shadow: none; }
   #menu .sec-h h3 { font-size: 16px; }
-  #menu .dy i { width: 34px; height: 34px; background: var(--surface2); box-shadow: none; }
+  #menu .dy i { width: min(34px, 9.6vw); height: auto; background: var(--surface2); box-shadow: none; }
   #menu .dy.done i { background: var(--accent); }
   #menu .dy.today i { background: var(--home-card); box-shadow: inset 0 0 0 2px var(--accent); }
   #menu .dots { margin-bottom: 14px; }
@@ -272,7 +272,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   /* 오늘의 학습 카드: 표현 | 단어 탭 */
   .xhead { align-items: center; }
   .xtabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface2); }
-  .xtabs button { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: 13.5px; font-weight: 700; }
+  .xtabs button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: 13.5px; font-weight: 700; }
   .xtabs button.on { background: var(--home-card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
   #expr .x-ko.tight { margin-bottom: 10px; }
   .xspk { display: flex; align-items: center; gap: 6px; }  /* 단어, 예문 옆 스피커 */
@@ -308,7 +308,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .sec-h .goal b { color: var(--text); font-size: 18px; font-weight: 800; }
   .dots { display: flex; justify-content: space-between; margin-bottom: 16px; }
   .dy { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--sub); }
-  .dy i { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%;
+  .dy i { display: flex; align-items: center; justify-content: center; width: min(36px, 10vw); height: auto; aspect-ratio: 1; border-radius: 50%;  /* 좁은 폰에서 7개가 한 줄에 */
           background: var(--surface2); color: transparent; box-shadow: inset 0 0 0 1px var(--line); }
   .dy i svg { display: block; }
   .dy.done i { background: var(--accent); color: var(--on-accent); }
@@ -324,7 +324,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .x-ko { margin: 0 0 16px; font-size: 15px; color: var(--sub); font-weight: 500; }
   .x-act { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .x-act .pill { flex: none; }
-  .pill { height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 800; }
+  .pill { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 800; }
   .pill.ghost { background: var(--surface2); color: var(--text); font-weight: 700; }
   .msg.notice .pill { white-space: nowrap; padding: 0 14px; }
   .x-act .vspk { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%;
@@ -338,7 +338,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
           -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 2px 0 0; border: 0; background: none;
          color: var(--sub); font-size: 11.5px; font-weight: 700; }
-  .tab .ti-ic { display: flex; align-items: center; justify-content: center; width: 54px; height: 30px; border-radius: 15px; line-height: 0; transition: background .2s; }
+  .tab .ti-ic { display: flex; align-items: center; justify-content: center; width: min(54px, 100%); height: 30px; border-radius: 15px; line-height: 0; transition: background .2s; }
   .tab .ti-ic svg { display: block; }
   .tab.on { color: var(--text); }
   .tab.on .ti-ic { background: var(--accent-soft); color: var(--accent-text); }
@@ -373,8 +373,8 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .inapp p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--sub); }
   .inapp p b { color: var(--text); font-size: 13.5px; }
   .inapp .ia { display: flex; gap: 8px; }
-  .shrow { display: flex; gap: 10px; }
-  .shrow .pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .shrow { display: flex; flex-wrap: wrap; gap: 10px; }  /* 좁으면 버튼을 위아래로 */
+  .shrow .pill { flex: 1 1 140px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .shrow .ic svg { display: block; }
   .qrwrap { position: fixed; inset: 0; z-index: 95; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, .55); }
   .qrwrap.open { display: flex; animation: cfade .2s ease-out; }
@@ -441,7 +441,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .rwadd { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--accent); color: #111; font: inherit; font-size: 13px; font-weight: 800; }
   .rwadd:disabled { background: var(--surface2); color: var(--sub); }
   .rsfoot { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 12px; }
-  .rsfoot .pill { height: 54px; border-radius: 27px; font-size: 16px; }
+  .rsfoot .pill { min-height: 54px; border-radius: 27px; font-size: 16px; }
   #rs-all:disabled { background: var(--surface2); color: var(--sub); }
   /* 필터와 별표 */
   .vfilt { display: flex; gap: 6px; margin-top: 8px; }
@@ -524,7 +524,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .raterow input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
   .g-top .val { color: var(--sub); font-weight: 500; font-size: 14px; }
   .days { display: flex; justify-content: space-between; }
-  .days button { width: 38px; height: 38px; padding: 0; border: 1px solid var(--line2); border-radius: 50%; background: transparent;
+  .days button { width: min(38px, 10.5vw); height: auto; aspect-ratio: 1; padding: 0; border: 1px solid var(--line2); border-radius: 50%; background: transparent;
                  font-size: 14px; font-weight: 700; color: var(--sub); }
   .days button.on { background: var(--accent); border-color: transparent; color: var(--on-accent); }
   .fields { padding: 2px 16px 6px; }
@@ -537,6 +537,10 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .keyrow { position: relative; display: block; }
   #setup .keyrow input { padding-right: 50px; }  /* #setup input 규칙보다 강하게: 키가 길어도 눈 아이콘 자리는 비워 둠 */
   #f-key.mask { -webkit-text-security: disc; text-security: disc; }  /* 글자는 가리되 키보드는 일반 칸으로 인식 */
+  .keychip { display: none; position: absolute; left: 17px; right: 50px; top: 50%; transform: translateY(-50%); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+             font-size: 16px; font-weight: 600; letter-spacing: .03em; color: var(--text); pointer-events: none; }  /* 키 요약: 앞 4자리 •••• 뒤 4자리 */
+  .keyrow.short .keychip { display: block; }
+  .keyrow.short #f-key { color: transparent; -webkit-text-fill-color: transparent; }
   .eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); margin-top: 3px; width: 40px; height: 40px; padding: 0;
          border: 0; background: none; color: var(--sub); display: flex; align-items: center; justify-content: center; }
   .eye svg { display: block; }
@@ -565,7 +569,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
 
   .lead { display: none; margin: 0 4px 16px; font-size: 15px; line-height: 1.55; color: var(--sub); }
   .lead b { color: var(--text); }
-  .pill.wide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; border-radius: 24px; font-size: 15px; }
+  .pill.wide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 24px; font-size: 15px; }
   .pill.wide svg { display: block; }
   .hint { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.55; color: var(--sub); }
   .guide .g-row .chev svg { display: block; transition: transform .2s; }
@@ -653,7 +657,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .prate .raterow { margin-bottom: 8px; }
   .prhint { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
   .sndask span { flex: 1; min-width: 0; }
-  .sndask .pill { flex: none; height: 34px; padding: 0 12px; font-size: 13px; }
+  .sndask .pill { flex: none; min-height: 34px; padding: 0 12px; font-size: 13px; }
   #p-go:disabled { opacity: .45; }
   @media (prefers-reduced-motion: reduce) { .play .cmspot, .play .cmspot::before, .play .cmspot::after { animation-duration: .01s; animation-iteration-count: 1; } }
   .tourpg h3 { margin: 0; font-size: 18px; font-weight: 800; }
@@ -666,7 +670,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .prow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
   .prow .mt { flex: 1; min-width: 0; }
   .prow .chip { width: 42px; height: 42px; border-radius: 13px; }
-  .prow .pill { flex: none; height: 36px; padding: 0 14px; font-size: 13.5px; }
+  .prow .pill { flex: none; min-height: 36px; padding: 0 14px; font-size: 13.5px; }
   .prow small.ok { color: var(--ok); font-weight: 600; }
   .prow small.bad { color: var(--danger); font-weight: 600; }
   .linkbtn { padding: 8px; border: 0; background: none; color: var(--sub); font-size: 14px; text-decoration: underline; }
@@ -694,11 +698,14 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .profcard b { font-size: 17px; font-weight: 800; color: var(--text); }
   .profcard small { font-size: 13px; color: var(--sub); }
   .profcard .chev, .slist .chev { display: flex; color: var(--sub); }
-  .slist .sl { display: flex; align-items: center; gap: 12px; }
+  .slist .sl { display: flex; flex: none; max-width: 68%; align-items: center; gap: 12px; }  /* 항목 이름은 지키고, 값이 줄어들거나 줄바꿈 */
+  .slist .g-row .val { min-width: 0; justify-content: flex-end; text-align: right; }
   .slist .sic { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); }
   .slist .g-row .val b { font-size: 15px; font-weight: 700; color: var(--sub); }  /* 값은 이름보다 옅게 */
   .slist .g-row .val { font-size: 14px; }
   .srow .seg.full { width: auto; }
+  .g-row.srow { flex-wrap: wrap; row-gap: 10px; }  /* 좁으면 선택 버튼이 아랫줄로 */
+  .g-row.srow .seg { margin-left: auto; }
   .srow .seg button { padding: 6px 11px; font-size: 13px; }
 
   .kstat.ok { color: var(--ok); }
@@ -754,7 +761,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .sk.off small { color: var(--sub); font-weight: 500; }
   .sk.off .sb { background: none; border: 1px dashed var(--line2); height: 6px; }
   .memoact { display: flex; gap: 8px; padding: 12px 16px; }
-  .memoact .pill { flex: 1; height: 38px; padding: 0 8px; font-size: 13.5px; }
+  .memoact .pill { flex: 1; min-height: 38px; padding: 0 8px; font-size: 13.5px; }
   .mm { margin-bottom: 14px; }
   .mm:last-child { margin-bottom: 0; }
   .mm small { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; color: var(--sub); }
@@ -812,7 +819,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .exrow small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--sub); }
   .wchip { padding: 8px 12px; border-radius: 16px; background: var(--surface2); font-size: 13.5px; }
   .wchip b { margin-right: 4px; }
-  .pill.big { display: block; width: 100%; height: 54px; margin-top: 18px; border-radius: 27px; font-size: 16.5px; }  /* 주요 버튼은 앱 전체 54px로 통일 */
+  .pill.big { display: block; width: 100%; min-height: 54px; margin-top: 18px; border-radius: 27px; font-size: 16.5px; }  /* 주요 버튼은 앱 전체 54px로 통일 */
   .qlabel.c { text-align: center; margin: 6px 0 12px; }
   /* 말하기 확인: 위 문제 카드, 가운데 상태, 아래 큰 마이크 */
   .saywrap { display: flex; flex-direction: column; min-height: 100%; }
@@ -840,7 +847,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #obsay { width: 100%; box-sizing: border-box; padding: 16px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 17px; }
   #obsay:focus { outline: none; border-color: var(--accent); }
   .saybtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }  /* 두 버튼 크기 같게 */
-  .saybtns .pill { height: 56px; border-radius: 28px; font-size: 16.5px; }
+  .saybtns .pill { min-height: 56px; border-radius: 28px; font-size: 16.5px; }
   .saylink { margin-bottom: 10px; padding: 6px; border: 0; background: none; color: var(--sub); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .mictools { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; row-gap: 10px; width: 100%; }  /* 1줄: 키보드 · 마이크 · 모르겠어요 (가운데 정렬), 2줄: 글자 */
   .sayside { display: flex; padding: 4px; border: 0; background: none; color: var(--sub); font: inherit; }
@@ -1236,7 +1243,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
     <div class="group fields guide keyacc" id="keyacc">
       <button type="button" id="keyhead" class="g-row"><span class="gtitle"><span class="mt">API 키<small id="keysum"></small></span></span><span class="chev"></span></button>
       <label class="keybody"><span class="lb">API 키<button type="button" id="keypaste" class="mini">붙여넣기</button></span>
-        <span class="keyrow"><input id="f-key" class="mask" type="text" placeholder="API 키 붙여넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="keyeye" class="eye" aria-label="키 보기"></button></span>
+        <span class="keyrow"><input id="f-key" class="mask" type="text" placeholder="API 키 붙여넣기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span id="keychip" class="keychip" aria-hidden="true"></span><button type="button" id="keyeye" class="eye" aria-label="키 보기"></button></span>
         <span class="kstat" id="keystat"></span>
       </label>
     </div>
@@ -1893,6 +1900,7 @@ $('memoclr').onclick = () => { memo = null; memoNo = []; saveMemo(); paintMemo()
 function fillForm() {
   const p = profile || {};
   $('f-key').value = apiKey;
+  keyShort();
   F.forEach(k => $('f-' + k).value = p[k] || '');
   paintAlarm();
   $('setuptitle').textContent = profile ? '설정' : '처음 설정';
@@ -4172,7 +4180,14 @@ $('keyeye').onclick = () => {
   keyShown = !keyShown;
   $('f-key').classList.toggle('mask', !keyShown);
   $('keyeye').innerHTML = keyShown ? I_EYE_OFF : I_EYE;
+  keyShort();
 };
+function keyShort() {  // 입력칸 밖에서는 긴 키 대신 짧은 요약만 (누르면 원래 칸으로 고칠 수 있음)
+  const v = $('f-key').value.trim();
+  $('keychip').textContent = v.length > 12 ? `${v.slice(0, 4)}••••••${v.slice(-4)}` : '••••';
+  $('f-key').parentNode.classList.toggle('short', !!v && !keyShown && document.activeElement !== $('f-key'));
+}
+['focus', 'blur', 'input'].forEach(ev => $('f-key').addEventListener(ev, keyShort));
 const I_KEY = icon('<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>');
 $('guidehead').querySelector('.ic').innerHTML = sz(I_KEY, 20);
 $('guidehead').querySelector('.chev').innerHTML = I_CHEV;
@@ -4372,6 +4387,8 @@ const pickKey = t => { const m = String(t).match(/AIza[\w-]{35}/); return m ? m[
 function keyFilled() {  // 키가 들어오면 바로 확인하고, 안내는 접고 입력칸을 보여줌
   checkKey();
   pasteDone();
+  $('f-key').blur();  // 키보드를 내리고 짧은 요약으로
+  keyShort();
   $('guide').classList.remove('open');
   setTimeout(() => $('f-key').scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
 }
