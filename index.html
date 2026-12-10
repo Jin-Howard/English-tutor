@@ -1020,6 +1020,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .saymid.low .sayhelp { font-size: 14px; font-weight: 600; color: var(--sub); }
   .saymid.low .sayhelp.live { color: var(--danger); font-weight: 700; }
   #obbody .bigmic { box-shadow: 0 0 0 16px var(--accent-soft); }
+  #obbody .mictools { row-gap: 28px; }  /* 링(16px) 바깥으로 글자를 내려서 닿지 않게 */
   #obbody.mid { display: flex; flex-direction: column; }
   #obbody.mid::before, #obbody.mid::after { content: ''; flex: 1 1 0; }
   #obbody.mid::after { flex-grow: 2; min-height: 16px; }  /* 위 1 : 아래 2 → 가운데보다 살짝 위, 아래 버튼과 간격 확보 */
