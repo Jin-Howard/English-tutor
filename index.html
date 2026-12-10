@@ -244,6 +244,12 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #bar .callbtn { width: 40px; height: 40px; background: var(--surface2); box-shadow: none; }
   .hero:active { transform: scale(.97); }
   /* 학습 코스, 복습: 같은 크기의 흰 카드 2칸 */
+  /* 오늘의 수업: 진도 줄 아래 카드 폭 전체 버튼 */
+  .talkcard { display: flex; flex-direction: column; }
+  .talkcard .ctarow { order: 2; margin-top: 18px; }
+  .talkcard #ls-go { flex: 1; min-height: 54px; border-radius: 27px; font-size: 16.5px; }
+  .talkcard .lsall { width: 100%; margin-top: 6px; }
+  .talkcard .lsall .pbar { max-width: none; }
   .leye { margin: 0 0 4px; font-size: 13px; font-weight: 800; color: var(--accent-text); }
   .lsall { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: calc(100% - 118px); min-height: 32px; margin-top: 14px; padding: 0; border: 0;
            background: none; color: var(--sub); font-size: 13px; font-weight: 700; text-align: left; }  /* 전체 코스: 로봇 그림과 겹치지 않게 */
@@ -581,6 +587,34 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   :root[data-theme="dark"] .tsw .thumb { transform: translateX(42px); }
   :root[data-theme="light"] .tsw .ti:nth-child(1), :root[data-theme="dark"] .tsw .ti:nth-child(2) { color: var(--on-accent); }
 
+  /* 키 발급 단계: 번호 + 세로선 */
+  .kst { gap: 0; margin: 0 0 4px; }
+  .kst li { position: relative; gap: 14px; padding-bottom: 24px; }
+  .kst li:last-child { padding-bottom: 0; }
+  .kst li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 34px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--line2); }
+  .kst li > i { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); font-style: normal; font-size: 14px; font-weight: 800; }
+  .kst li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .kst li > div > b { font-size: 16px; font-weight: 800; color: var(--text); }
+  .kst li > div > span { font-size: 14px; line-height: 1.55; color: var(--sub); }
+  .kopen { align-self: flex-start; min-height: 42px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 21px; background: var(--accent-soft); color: var(--accent-text); font-size: 14.5px; font-weight: 800; }
+  .tourlink { display: block; margin: 14px auto 4px; padding: 6px 8px; border: 0; background: none; color: var(--accent-text); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  #tourbtn.coachpulse { border-radius: 14px; }
+  /* 처음 설정(AI 연결): 카드 없이 단계 → 키 칸 → 그림 안내 → 주의 순서 */
+  #setup:not(.list) [data-sp="key"] { display: flex; flex-direction: column; }
+  #setup:not(.list) #guide, #setup:not(.list) #guidebody { display: contents; }
+  #setup:not(.list) #guidehead, #setup:not(.list) [data-sp="key"] > .sec, #setup:not(.list) #keyhead, #setup:not(.list) .eye { display: none; }
+  #setup:not(.list) #setuplead { order: 0; margin: 0 0 26px; }
+  #setup:not(.list) .kst { order: 1; }
+  #setup:not(.list) #keyacc { order: 2; margin: 24px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  #setup:not(.list) #tourbtn { order: 3; }
+  #setup:not(.list) #guidebody > .hint { order: 4; margin-top: 10px; }
+  #setup:not(.list) .keybody { position: relative; margin: 0; }
+  #setup:not(.list) .keybody .lb { position: absolute; top: 6px; right: 6px; z-index: 1; font-size: 0; }
+  #setup:not(.list) #keypaste { height: 44px; padding: 0 12px; border-radius: 12px; background: none; color: var(--accent-text); font-size: 14.5px; }
+  #setup:not(.list) .keyrow input { height: 56px; margin: 0; padding: 0 96px; border-radius: 16px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line2); text-align: center; font-weight: 700; }
+  #setup:not(.list) .keyrow input:focus, #setup:not(.list) .keyrow.short input { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  #setup:not(.list) .keychip { left: 96px; right: 96px; text-align: center; font-weight: 700; }
+  #setup:not(.list) .kstat, #setup:not(.list) .kstat:empty { display: block; min-height: 20px; margin: 10px 0 0; text-align: center; }  /* 상태 문구 자리를 미리 비워서 아래 버튼이 밀리지 않게 */
   .lead { display: none; margin: 0 4px 16px; font-size: 15px; line-height: 1.55; color: var(--sub); }
   .lead b { color: var(--text); }
   .pill.wide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 24px; font-size: 15px; }
@@ -681,7 +715,6 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .tourdots { display: flex; gap: 6px; }
   .tourdots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line2); }
   .tourdots span.on { width: 18px; border-radius: 3px; background: var(--accent); }
-  #tourbtn { display: flex; margin: 2px 0 16px; }
   .prow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
   .prow .mt { flex: 1; min-width: 0; }
   .prow .chip { width: 42px; height: 42px; border-radius: 13px; }
@@ -955,6 +988,48 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   .obbtn { height: 54px; border-radius: 27px; font-size: 17px; }
   .linkbtn { padding: 10px 8px; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* 온보딩 시안 v3: 채운 면 위주, 테두리 없음 */
+  #obbody .goalgrid .chipb { justify-content: flex-start; gap: 10px; min-height: 60px; padding: 0 14px 0 16px; border: 0; border-radius: 18px; background: var(--surface2); box-shadow: none; color: var(--text); font-size: 15.5px; }
+  #obbody .goalgrid .chipb:last-child:nth-child(odd) { grid-column: auto; }
+  #obbody .chipb .gic { display: flex; line-height: 0; color: var(--sub); }
+  #obbody .chipb .gt { flex: 1; text-align: left; }
+  #obbody .chipb .ck { align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; background: var(--accent); color: var(--on-accent); }
+  #obbody .chipb.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--text); font-weight: 800; }
+  #obbody .chipb.on .gic { color: var(--accent-text); }
+  #obbody .opt.big, #obbody .opt.q { border: 0; background: var(--surface2); box-shadow: none; }
+  #obbody .opt.big .chev { flex: none; display: flex; color: var(--sub); }
+  #obbody .opt.big.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  #obbody .opts + .tip { margin: 14px 4px 0; line-height: 1.55; }
+  #obbody .qlab { margin: 14px 0 0; font-size: 15px; font-weight: 700; color: var(--sub); }
+  #obbody .fstep + .qlab { margin-top: 6px; }
+  #obbody .qhead { display: flex; align-items: center; gap: 14px; margin: 8px 0 26px; }
+  #obbody .qword { margin: 0; text-align: left; font-size: 44px; line-height: 1.15; }
+  #obbody .qhint { margin: 0; }
+  #obbody .opt.q { min-height: 60px; border-radius: 18px; font-size: 16.5px; }
+  #obbody .opt.q.lz > span.lt { display: none; }
+  #obbody .opt.q.idk { min-height: 48px; background: none; color: var(--sub); }
+  #obbody .opt.pick { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  #obbody .opt.right { box-shadow: inset 0 0 0 2px var(--ok); }
+  #obbody .opt.wrong { box-shadow: inset 0 0 0 2px var(--danger); }
+  #obbody .qsent { border: 0; background: var(--surface2); box-shadow: none; }
+  .saycard.grow { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0; background: none; }
+  .saycard.grow p { font-size: 30px; line-height: 1.4; }
+  .saymid.low { flex: none; min-height: 0; padding: 0 0 18px; }
+  .saymid.low .sayhelp { font-size: 14px; font-weight: 600; color: var(--sub); }
+  .saymid.low .sayhelp.live { color: var(--danger); font-weight: 700; }
+  #obbody .bigmic { box-shadow: 0 0 0 16px var(--accent-soft); }
+  #obbody.mid { display: flex; flex-direction: column; }
+  #obbody.mid > :first-child { margin-top: auto; }
+  #obbody.mid > :last-child { margin-bottom: auto; }
+  .reshead { display: flex; flex-direction: column; align-items: center; }
+  .resok { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 36px; background: var(--accent-soft); color: var(--accent); }
+  .reseye { margin: 18px 0 6px; font-size: 14px; font-weight: 700; color: var(--accent-text); }
+  #obbody .reshead h2 { font-size: 32px; letter-spacing: -.8px; }
+  #obbody .reshead .sub { margin-bottom: 26px; }
+  #obbody.mid .skills { margin: 0 0 24px; }
+  #obbody.mid .qlabel { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: var(--text); }
+  #obbody.mid .seg.full + .seg.full { margin-top: 8px; }
+  #obbody.mid .note { margin: 18px 0 0; font-size: 13px; }
   @media (prefers-reduced-motion: reduce) { #obbody, #obbody .lvbig { animation: none !important; } }
 
   /* 시간 선택 시트 */
@@ -1226,18 +1301,17 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
 
     <!-- 들어간 화면들. 처음 설정 때는 API 키와 내 정보만 한 화면에 나옴 -->
     <section class="spg" data-sp="key">
-    <p class="lead" id="setuplead">AI 튜터와 대화하려면 <b>API 키</b>가 필요해요. 처음 한 번만 아래 순서대로 해 주세요.</p>
+    <p class="lead" id="setuplead">튜터와 대화하려면 Google의 무료 API 키가 필요해요. 키는 이 기기에만 저장되고, AI 요청을 보낼 때만 사용돼요.</p>
     <p class="sec only-set">도움말</p>
     <div class="group guide" id="guide">
       <button type="button" id="guidehead" class="g-row"><span class="gtitle"><span class="chip t-blue"><span class="ic"></span></span><span class="mt">API 키 발급 방법<small>구글 계정만 있으면 돼요</small></span></span><span class="chev"></span></button>
       <div class="g-blk" id="guidebody">
-        <button type="button" id="tourbtn" class="pill wide ghost">API 키 발급 순서보기</button>
-        <ol class="steps">
-          <li><i>1</i><span>아래 버튼으로 <b>Google AI Studio</b>를 열고 구글 계정으로 로그인해요.</span></li>
-          <li><i>2</i><span>처음이면 <b>키가 자동으로 1개</b> 생겨요. 새로 만들지 말고 기다렸다가, 키 옆 <b>복사</b> 아이콘을 눌러요.</span></li>
-          <li><i>3</i><span>이 앱으로 돌아와 아래 <b>붙여넣기</b>를 눌러요.</span></li>
+        <ol class="steps kst">  <!-- 발급 단계: 번호를 세로선으로 이음 -->
+          <li><i>1</i><div><b>Google AI Studio에서 키 받기</b><span>구글 계정으로 로그인하면 키 1개가 자동으로 만들어져요. 새로 만들지 않아도 돼요.</span><button type="button" id="keyopen" class="kopen">Google AI Studio 열기</button></div></li>
+          <li><i>2</i><div><b>키 복사하기</b><span>키 목록에서 복사 아이콘을 눌러요.</span></div></li>
+          <li><i>3</i><div><b>이 앱에 붙여넣기</b><span>복사한 키를 아래 칸에 붙여넣어요.</span></div></li>
         </ol>
-        <button type="button" id="keyopen" class="pill wide">Google AI Studio 열기</button>
+        <button type="button" id="tourbtn" class="tourlink">발급 순서 그림으로 보기</button>
         <p class="hint">AI Studio에서 새로 만든 키를 쓰세요. 결제 수단이 없으면 무료 한도 안에서만 쓰여요. 무료 등급에서는 대화가 구글 서비스 개선에 쓰일 수 있으니 개인정보는 말하지 마세요.</p>
       </div>
     </div>
@@ -1916,7 +1990,7 @@ function fillForm() {
   keyShort();
   F.forEach(k => $('f-' + k).value = p[k] || '');
   paintAlarm();
-  $('setuptitle').textContent = profile ? '설정' : '처음 설정';
+  $('setuptitle').textContent = profile ? '설정' : 'AI 연결';
   $('fstep-s').style.display = apiKey ? 'none' : '';  // 처음 설정 중일 때만
   document.querySelectorAll('.only-set').forEach(e => e.style.display = profile ? '' : 'none');  // 처음에는 키와 정보만
   $('setuplead').style.display = profile ? 'none' : 'block';
@@ -3108,7 +3182,7 @@ $('themesw').onclick = () => {
 };
 
 // 브랜드 마크와 아이콘 넣기
-const MARK = (px, fg = '#0E1020') => `<svg viewBox="8 8 84 80" width="${px}" height="${Math.round(px * 80 / 84)}" aria-hidden="true"><path d="M37 10 H63 A27 27 0 0 1 90 37 V41 A27 27 0 0 1 63 68 H48 L34 82.5 Q31.5 85 29 83 Q26 81 26 77 V68 H37 A27 27 0 0 1 10 41 V37 A27 27 0 0 1 37 10 Z" fill="#8C97F5"/><path d="M32 52 L49.5 25.5 L67 52" fill="none" stroke="${fg}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M73 19 Q74.1 26.4 81.5 27.5 Q74.1 28.6 73 36 Q71.9 28.6 64.5 27.5 Q71.9 26.4 73 19 Z" fill="${fg}"/></svg>`;
+const MARK = (px, fg = 'var(--on-accent)') => `<svg viewBox="8 8 84 80" width="${px}" height="${Math.round(px * 80 / 84)}" aria-hidden="true"><path d="M37 10 H63 A27 27 0 0 1 90 37 V41 A27 27 0 0 1 63 68 H48 L34 82.5 Q31.5 85 29 83 Q26 81 26 77 V68 H37 A27 27 0 0 1 10 41 V37 A27 27 0 0 1 37 10 Z" style="fill: var(--accent)"/><path d="M32 52 L49.5 25.5 L67 52" fill="none" style="stroke: ${fg}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M73 19 Q74.1 26.4 81.5 27.5 Q74.1 28.6 73 36 Q71.9 28.6 64.5 27.5 Q71.9 26.4 73 19 Z" style="fill: ${fg}"/></svg>`;
 document.querySelectorAll('.logo').forEach(e => e.innerHTML = MARK(30));
 document.querySelectorAll('.back').forEach(b => b.innerHTML = I_BACK);
 const sz = (svg, n) => svg.replace(/width="\d+" height="\d+"/, `width="${n}" height="${n}"`);
@@ -3710,6 +3784,11 @@ $('permbtn').onclick = () => { permFromSet = true; navTo('perm'); };
 // ===== 온보딩: 목표, 자가진단, 단어 퀴즈, 문장 퀴즈, 학습 계획, 결과 =====
 // 레벨 추정: 답 하나마다 실력 점수(th, 1~5)를 올리거나 내리고(적응형 시험 방식), 충분히 확신되면 일찍 끝냄
 const GOALS = ['일상 대화', '여행', '직장', '시험 준비', '병원', '학교', '교회'];
+const GOAL_IC = {  // 목표 칩 아이콘
+  '일상 대화': '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', '여행': '<path d="M2 16l20-8-8 14-2-6z"/><path d="M12 16l10-8"/>',
+  '직장': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', '시험 준비': '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  '병원': '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>', '학교': '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  '교회': '<path d="M12 2v4M10 4h4"/><path d="M5 21V11l7-5 7 5v10"/><path d="M10 21v-4h4v4"/>' };
 const START = [  // 시작 난이도만 정함 (실제 레벨은 문제로 확인)
   ['처음이에요', '쉬운 단어부터 시작해요', 1.5],
   ['조금 해봤어요', '중간 난이도부터 시작해요', 3]
@@ -3837,23 +3916,24 @@ function obFraction() {
 const lvPct = v => Math.round((Math.min(5, Math.max(1, v)) - 1) / 4 * 100);
 function renderOb(anim = true) {
   const st = obs.step, box = $('obbody'), inSettings = (window.history.state?.d || 0) > 0;
-  const chip = (a, v, t, on) => `<button type="button" class="chipb${on ? ' on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}"><span class="ck">${sz(I_CHECK, 16)}</span>${t}</button>`;
+  const chip = (a, v, t, on) => `<button type="button" class="chipb${on ? ' on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}"><span class="gic">${icon(GOAL_IC[v] || '', 20)}</span><span class="gt">${t}</span><span class="ck">${sz(I_CHECK, 12)}</span></button>`;
   const opts = (a, q, idk) => `<div class="opts">${q.opts.map((o, i) => `<button type="button" class="opt q lz" data-a="${a}" data-v="${i}"><span class="lt">${LET[i]}</span><span>${escH(o)}</span></button>`).join('')}<button type="button" class="opt q idk" data-a="${a}" data-v="-1"><span>${idk}</span></button></div>`;
   const seg = (a, list, cur, unit) => `<div class="seg full">${list.map(n => `<button type="button" class="${cur === n ? 'on' : ''}" data-a="${a}" data-v="${n}">${n}${unit}</button>`).join('')}</div>`;
   let h = '', next = '다음', can = true, showNext = true;
   if (st === 'goal') {
-    h = `${!ob ? '<p class="fstep">1/3단계 · 목표</p>' : ''}<h2>어떤 영어가 필요하세요?</h2><p class="sub">가장 필요한 것을 최대 2개 골라 주세요.<br>연습 상황과 예문이 여기에 맞춰져요.</p>
+    h = `${!ob ? '<p class="fstep">1/3단계 · 목표</p>' : ''}<h2>어떤 영어가 필요하세요?</h2><p class="sub">최대 2개까지 고를 수 있어요. 연습 상황과 예문이 여기에 맞춰져요.</p>
       <div class="goalgrid">${GOALS.map(g => chip('goal', g, g, obs.goals.includes(g))).join('')}</div><p class="tip">${obs.goals.length}/2개 선택</p>`;
     can = obs.goals.length > 0;
   } else if (st === 'start') {
     showNext = false;
-    h = `<h2>영어 공부는 해 보셨어요?</h2><p class="sub">시작 난이도만 정해요.<br>실제 레벨은 다음 문제로 확인해요.</p>
-      <div class="opts">${START.map((s, i) => `<button type="button" class="opt big${obs.start === s[2] ? ' on' : ''}" data-a="start" data-v="${i}"><span><b>${s[0]}</b><small>${s[1]}</small></span><i class="radio"></i></button>`).join('')}</div>`;
+    h = `<h2>영어는 어느 정도<br>해 보셨어요?</h2><p class="sub">테스트를 어디서 시작할지 정할게요.</p>
+      <div class="opts">${START.map((s, i) => `<button type="button" class="opt big${obs.start === s[2] ? ' on' : ''}" data-a="start" data-v="${i}"><span><b>${s[0]}</b><small>${s[1]}</small></span><span class="chev">${I_CHEV}</span></button>`).join('')}</div>
+      <p class="tip">맞히면 어려운 문제, 틀리면 쉬운 문제가 나와서 어느 쪽을 골라도 결과는 비슷해요.</p>`;
   } else if (st === 'vocab' || st === 'read') {
     showNext = false;  // 진행은 맨 위 바 하나로만 보여줌 (테스트 중 점수는 숨겨서 긴장을 줄이고, 결과 화면에서 공개)
     if (st === 'vocab') {
-      h = `${obs.v.n === 0 ? `${!ob ? '<p class="fstep c">3/3단계 · 레벨 테스트</p>' : ''}<p class="qtip">정답이면 어려운 문제가, 모르면 쉬운 문제가 나와요</p>` : ''}
-        <div class="qword">${obs.q.en}</div><div class="qhint" id="qspk"></div>${opts('w', obs.q, '모르겠어요')}`;
+      h = `${obs.v.n === 0 && !ob ? '<p class="fstep">3/3단계 · 레벨 테스트</p>' : ''}<p class="qlab">이 단어의 뜻을 골라 주세요</p>
+        <div class="qhead"><div class="qword">${obs.q.en}</div><div class="qhint" id="qspk"></div></div>${opts('w', obs.q, '모르겠어요')}`;
     } else {
       h = `<div class="qsent">${obs.q.en}</div>${opts('s', obs.q, '잘 모르겠어요')}`;
     }
@@ -3889,8 +3969,8 @@ function renderOb(anim = true) {
           ${sideLab('키보드', busy)}<small class="sidelab main">${ui === 'rec' ? '다 말했으면 누르기' : ui === 'stt' ? '잠시만요' : '눌러서 말하기'}</small>${sideLab('건너뛰기', busy)}</div>`;  // 아이콘끼리 한 줄, 글자끼리 한 줄
     }
     h = `<div class="saywrap"><div class="saytop"><span>말하기 확인</span><span>${Math.min(n, NSAY)} / ${NSAY}</span></div>
-      <div class="saycard"><small>이 말을 영어로 해 보세요</small><p>${escH(q.ko)}</p></div>
-      <div class="saymid${fb || ui === 'check' || ui === 'type' ? ' top' : ''}">${mid}</div><div class="saybot">${bot}</div></div>`;
+      <div class="saycard${fb || ui === 'check' || ui === 'type' ? '' : ' grow'}"><small>이 말을 영어로 해 보세요</small><p>${escH(q.ko)}</p></div>
+      <div class="saymid${fb || ui === 'check' || ui === 'type' ? ' top' : ' low'}">${mid}</div><div class="saybot">${bot}</div></div>`;
   } else if (st === 'plan') {
     h = `<h2>학습 계획을 정해요</h2><p class="sub">부담 없는 목표로 시작하세요.</p>
       <p class="qlabel">일주일에</p>${seg('days', [3, 5, 7], obs.days, '일')}
@@ -3900,14 +3980,16 @@ function renderOb(anim = true) {
   } else {
     const sg = obs.sig, low = obs.conf === 'low', [lo, hi] = obs.range;
     const bar = (label, v) => `<div class="sk"><span>${label}</span><div class="sb"><i style="width:${lvPct(v)}%"></i></div><b>${Math.min(5, Math.max(1, v)).toFixed(1)}</b></div>`;
-    h = `<div class="lvbig"><small>레벨</small><b>${obs.lvl}</b></div><h2 class="c">${LV_NAME[obs.lvl]}</h2>
-      <p class="sub c">${LV_DESC[obs.lvl]}</p>
-      <div class="skills">${bar('어휘', sg.vocab)}${bar('문장 이해', sg.read)}${sg.speak != null ? bar('말하기', sg.speak) : '<div class="sk off"><span>말하기</span><div class="sb"></div><small>대화하며 알아가요</small></div>'}</div>
-      <p class="note">이 정도 범위예요: 레벨 ${lo === hi ? lo : lo + '~' + hi}${low ? ' (결과가 조금 달라요)' : ''}<br>처음 정한 레벨이라 정확하지 않을 수 있어요. 대화하면서 계속 맞춰 갈게요.</p>
-      <p class="note">안 맞는다면 설정 → 나의 레벨에서 다시 할 수 있어요.</p>`;
+    const seg2 = (a, list, cur, lab) => `<div class="seg full">${list.map(n => `<button type="button" class="${cur === n ? 'on' : ''}" data-a="${a}" data-v="${n}">${lab(n)}</button>`).join('')}</div>`;
+    h = `<div class="reshead"><span class="resok">${sz(I_CHECK, 34)}</span><p class="reseye">레벨 테스트 완료</p><h2 class="c">레벨 ${obs.lvl} · ${LV_NAME[obs.lvl]}</h2>
+      <p class="sub c">${LV_DESC[obs.lvl]}</p></div>
+      <div class="skills">${bar('어휘', sg.vocab)}${bar('문장 이해', sg.read)}${sg.speak != null ? bar('말하기', sg.speak) : '<div class="sk off"><span>말하기</span><small>첫 통화에서 확인해요</small></div>'}</div>
+      <p class="qlabel">학습 계획</p>${seg2('days', [3, 5, 7], obs.days, n => n === 7 ? '매일' : `주 ${n}일`)}${seg2('mins', [10, 20, 30], obs.mins, n => `${n}분`)}
+      <p class="note">범위: 레벨 ${lo === hi ? lo : lo + '~' + hi}${low ? ' (결과가 조금 달라요)' : ''} · 대화하면서 계속 맞춰 가고, 설정 → 나의 레벨에서 다시 할 수 있어요.</p>`;
     next = inSettings ? '저장하기' : !ob ? '튜터와 첫 통화하기' : '이 레벨로 시작하기';  // 처음이면 마지막은 첫 통화
   }
   box.innerHTML = h;
+  box.classList.toggle('mid', st === 'result');  // 결과는 세로 가운데
   if (st === 'vocab') $('qspk').append(spkBtn(obs.q.en));
   if (st === 'speak') {
     if ($('sayen')) $('sayen').append(spkBtn(obs.sp.fb.fix));
@@ -3920,7 +4002,7 @@ function renderOb(anim = true) {
   $('obnext').style.display = showNext ? '' : 'none';
   $('obnext').textContent = next;
   $('obnext').disabled = !can;
-  $('obback').style.display = st === 'start' || st === 'result' || (st === 'goal' && inSettings) ? '' : 'none';  // 없을 땐 자리도 비움
+  $('obback').style.display = st === 'start' || (st === 'goal' && inSettings) ? '' : 'none';  // 없을 땐 자리도 비움
   $('obskip').style.display = (st === 'goal' || (st === 'result' && !ob)) && !inSettings ? '' : 'none';
   $('obskip').textContent = st === 'result' ? '홈으로 갈게요' : '나중에 할게요';
   $('obfoot').style.display = showNext || st === 'goal' ? '' : 'none';
@@ -4031,7 +4113,7 @@ $('obbody').onclick = e => {
     obs.sp.fb = null;
     obs.sp.ui = 'idle';
     obs.sp.said = '';
-    if (obs.sp.res.length >= NSAY) return obGo('plan');
+    if (obs.sp.res.length >= NSAY) { obResult(); return obGo('result'); }  // 학습 계획은 결과 화면에서 함께
     obs.q = askSay();
     return renderOb();
   }
@@ -4077,7 +4159,7 @@ function saveOb(call) {  // 레벨 테스트 결과 저장. 처음이면 첫 통
 }
 $('obback').onclick = () => {
   const st = obs.step;
-  if (st === 'goal') goBack(); else if (st === 'start') obGo('goal'); else if (st === 'result') obGo('plan');
+  if (st === 'goal') goBack(); else if (st === 'start') obGo('goal');
 };
 $('obskip').onclick = () => {
   if (obs && obs.step === 'result') return saveOb(false);  // 결과는 저장하고 홈으로
@@ -4255,7 +4337,8 @@ function applySub() {  // 목록인지, 어느 하위 화면인지 (처음 설�
   box.classList.toggle('needsave', sub === 'key' || sub === 'info');  // 저장 버튼은 키, 내 정보에만 (나머지는 바꾸면 바로 저장)
   box.querySelectorAll('.spg').forEach(e => e.classList.toggle('on', e.dataset.sp === sub));
   $('sback').style.visibility = sub ? 'visible' : 'hidden';
-  $('setuptitle').textContent = !list ? '처음 설정' : sub ? SUBT[sub] : '설정';
+  $('setuptitle').textContent = !list ? 'AI 연결' : sub ? SUBT[sub] : '설정';
+  $('save').textContent = list ? '저장' : '다음';  // 처음 설정은 다음 단계로
   if (sub === 'key') $('keyacc').classList.add('open');
   if (sub === 'info') $('info').classList.add('open');
   if (sub === 'adv') $('adv').open = true;

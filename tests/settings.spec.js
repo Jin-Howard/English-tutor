@@ -53,7 +53,7 @@ test('처음 설정: 키 넣고 저장하면 다음 단계', async ({ page }) =>
   await mockAI(page, '{"models":[]}');
   await page.route('**/generativelanguage.googleapis.com/v1beta/models?**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"models":[]}' }));
   await open(page);
-  await expect(page.locator('#setuptitle')).toHaveText('처음 설정');
+  await expect(page.locator('#setuptitle')).toHaveText('AI 연결');
   await page.evaluate(() => { document.getElementById('coach').classList.remove('open'); });
   await page.fill('#f-key', 'AIzaTESTKEY1234');
   await page.click('#save');
