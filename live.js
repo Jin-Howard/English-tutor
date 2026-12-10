@@ -94,11 +94,15 @@ window.LiveCall = (() => {
   #call .cl-orb { cursor: pointer; position: relative; width: 156px; height: 156px; margin: 44px 0 38px; }
   #call .cl-orb::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: var(--accent);
                           opacity: calc(.18 + var(--lv, 0) * .5); transform: scale(calc(1 + var(--lv, 0) * .1)); transition: transform .08s, opacity .08s; }  /* 목소리에 반응하는 테두리 */
-  #call .cl-orb .face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--today-bg, var(--accent-soft)); }
-  #call .cl-orb img { position: absolute; left: 50%; bottom: -10px; width: 112px; transform: translateX(-50%); }
-  #call.speak .cl-orb img { animation: clbob .5s ease-in-out infinite alternate; }  /* 말할 때 살짝 들썩 */
+  #call .cl-orb .face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+                        background: conic-gradient(from 0deg, #4B5BD7, #8C97F5, #2E3AA8, #6F7EEB, #B9C1FA, #4B5BD7);
+                        transform: scale(calc(.94 + var(--lv, 0) * .14)); transition: transform .08s; animation: clspin 9s linear infinite; }  /* 목소리 구: 음량만큼 커짐 */
+  #call .cl-orb .face::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 65%); filter: blur(8px); }
+  #call.speak .cl-orb .face { animation-duration: 2.4s; }  /* 튜터가 말할 때 빨리 돎 */
+  #call.listen .cl-orb .face { animation-duration: 5s; }
+  @keyframes clspin { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) { #call .cl-orb .face { animation: none; } }
   #call.wait .cl-orb::before { animation: clpulse 1.4s ease-in-out infinite; }
-  @keyframes clbob { to { transform: translateX(-50%) translateY(-4px); } }
   @keyframes clpulse { 50% { transform: scale(.92); opacity: .08; } }
   #call .cl-top small { font-size: 12px; color: var(--sub); }
   #call .cl-state { margin: 0 0 18px; font-size: 15px; font-weight: 700; color: var(--sub); }
@@ -171,7 +175,7 @@ window.LiveCall = (() => {
         <p>이어폰을 쓰면 더 잘 들리고 울림도 줄어요. 무료 API 키로 통화하면 음성이 구글 모델 개선에 쓰일 수 있어요.</p>
         <button type="button" id="cl-go">통화 시작</button><button type="button" id="cl-back" class="ghost">닫기</button>
       </div>
-      <div class="cl-orb"><div class="face"><img src="img/art.webp" alt=""></div></div>
+      <div class="cl-orb"><div class="face"></div></div>
       <p class="cl-state" id="cl-state"></p>
       <div class="cl-cap" id="cl-cap" aria-live="polite"></div>
       <p class="cl-note" id="cl-note"></p>

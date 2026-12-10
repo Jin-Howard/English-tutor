@@ -1000,13 +1000,15 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #obbody .opt.big .chev { flex: none; display: flex; color: var(--sub); }
   #obbody .opt.big.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
   #obbody .opts + .tip { margin: 14px 4px 0; line-height: 1.55; }
-  #obbody .qlab { margin: 14px 0 0; font-size: 15px; font-weight: 700; color: var(--sub); }
+  #obbody .qlab { margin: 14px 0 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--sub); }
   #obbody .fstep + .qlab { margin-top: 6px; }
-  #obbody .qhead { display: flex; align-items: center; gap: 14px; margin: 8px 0 26px; }
-  #obbody .qword { margin: 0; text-align: left; font-size: 44px; line-height: 1.15; }
+  #obbody .qhead { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 10px 0 26px; }
+  #obbody .qword { margin: 0; text-align: center; font-size: 44px; line-height: 1.15; }
   #obbody .qhint { margin: 0; }
   #obbody .opt.q { min-height: 60px; border-radius: 18px; font-size: 16.5px; }
   #obbody .opt.q.lz > span.lt { display: none; }
+  #obbody .opt.q.lz { justify-content: center; text-align: center; padding: 10px 20px; }
+  #obbody .opt.q.lz > span:not(.lt) { flex: none; }
   #obbody .opt.q.idk { min-height: 48px; background: none; color: var(--sub); }
   #obbody .opt.pick { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
   #obbody .opt.right { box-shadow: inset 0 0 0 2px var(--ok); }
@@ -1014,19 +1016,21 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
   #obbody .qsent { border: 0; background: var(--surface2); box-shadow: none; }
   .saycard.grow { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0; background: none; }
   .saycard.grow p { font-size: 30px; line-height: 1.4; }
-  .saymid.low { flex: none; min-height: 0; padding: 0 0 18px; }
+  .saymid.low { flex: none; min-height: 0; padding: 0 0 36px; }  /* 마이크 바깥 링(16px)과 겹쳐 보이지 않게 */
   .saymid.low .sayhelp { font-size: 14px; font-weight: 600; color: var(--sub); }
   .saymid.low .sayhelp.live { color: var(--danger); font-weight: 700; }
   #obbody .bigmic { box-shadow: 0 0 0 16px var(--accent-soft); }
   #obbody.mid { display: flex; flex-direction: column; }
-  #obbody.mid > :first-child { margin-top: auto; }
-  #obbody.mid > :last-child { margin-bottom: auto; }
+  #obbody.mid::before, #obbody.mid::after { content: ''; flex: 1 1 0; }
+  #obbody.mid::after { flex-grow: 2; min-height: 16px; }  /* 위 1 : 아래 2 → 가운데보다 살짝 위, 아래 버튼과 간격 확보 */
   .reshead { display: flex; flex-direction: column; align-items: center; }
   .resok { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 36px; background: var(--accent-soft); color: var(--accent); }
   .reseye { margin: 18px 0 6px; font-size: 14px; font-weight: 700; color: var(--accent-text); }
   #obbody .reshead h2 { font-size: 32px; letter-spacing: -.8px; }
-  #obbody .reshead .sub { margin-bottom: 26px; }
-  #obbody.mid .skills { margin: 0 0 24px; }
+  #obbody .reshead .sub { margin-bottom: 20px; }
+  #obbody.mid .skills { margin: 0 0 20px; }
+  #obbody.mid .seg.full { padding: 3px; border-radius: 16px; }
+  #obbody.mid .seg.full button { padding: 9px 0; border-radius: 13px; font-size: 14.5px; }
   #obbody.mid .qlabel { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: var(--text); }
   #obbody.mid .seg.full + .seg.full { margin-top: 8px; }
   #obbody.mid .note { margin: 18px 0 0; font-size: 13px; }
@@ -1601,7 +1605,7 @@ document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark
       <div class="tourtx"><h3>키가 안 보일 때만 만들기</h3><p>10초쯤 기다려도 목록이 비어 있을 때만 <b>API 키 만들기</b>를 눌러요. 키가 여러 개여도 하나만 쓰면 돼요.</p></div>
     </section>
     <section class="tourpg">
-      <div class="cmbox"><img src="img/app-paste.jpg" loading="lazy" decoding="async" alt="이 앱의 붙여넣기"><i class="cmspot" style="--r:36;left:4.58%;top:38.11%;width:90.83%;height:24.0%"></i></div>
+      <div class="cmbox"><img src="img/app-paste.jpg" loading="lazy" decoding="async" alt="이 앱의 붙여넣기"><i class="cmspot" style="--r:32;left:2.92%;top:78.42%;width:94.17%;height:12.44%"></i></div>
       <div class="tourtx"><h3>이 앱으로 돌아와 붙여넣기</h3><p><b>붙여넣기</b>를 누르면 끝이에요. 안 되면 입력칸을 길게 눌러 붙여넣어요.</p></div>
     </section>
   </div>
@@ -3932,7 +3936,7 @@ function renderOb(anim = true) {
   } else if (st === 'vocab' || st === 'read') {
     showNext = false;  // 진행은 맨 위 바 하나로만 보여줌 (테스트 중 점수는 숨겨서 긴장을 줄이고, 결과 화면에서 공개)
     if (st === 'vocab') {
-      h = `${obs.v.n === 0 && !ob ? '<p class="fstep">3/3단계 · 레벨 테스트</p>' : ''}<p class="qlab">이 단어의 뜻을 골라 주세요</p>
+      h = `${obs.v.n === 0 && !ob ? '<p class="fstep c">3/3단계 · 레벨 테스트</p>' : ''}<p class="qlab">이 단어의 뜻을 골라 주세요</p>
         <div class="qhead"><div class="qword">${obs.q.en}</div><div class="qhint" id="qspk"></div></div>${opts('w', obs.q, '모르겠어요')}`;
     } else {
       h = `<div class="qsent">${obs.q.en}</div>${opts('s', obs.q, '잘 모르겠어요')}`;
@@ -4398,7 +4402,7 @@ const coachOn = () => $('coach').classList.contains('open');
 const COACH = {
   tour: { el: () => $('tourbtn'), go: () => $('tourbtn'), b: '발급 순서 보기', t: '먼저 API 키가 필요해요', p: 'AI 튜터와 대화할 때 쓰는 무료 키예요. 구글에서 받고, 이 폰에만 저장돼요. <em>API 키 발급 순서보기</em>를 눌러 순서를 꼭 확인해 주세요.' },
   studio: { el: () => $('keyopen'), go: () => $('keyopen'), b: '키 받으러 가기', back: 'tour', bl: '발급 순서 다시 보기', t: '이제 키를 받으러 가요', p: '방금 본 순서대로 해 주세요. 처음이면 <em>키가 자동으로 생기니, 새로 만들지 말고 기다려요.</em>' },
-  paste: { el: () => $('f-key').closest('.group'), go: () => $('keypaste'), b: '붙여넣기', back: 'studio', bl: '키를 못 받았어요 · 다시 받으러 가기', t: '복사한 키를 붙여넣어요', p: '<em>붙여넣기</em>를 누르거나, 입력칸을 길게 눌러 붙여넣어 주세요.' },
+  paste: { el: () => ($('setup').classList.contains('list') ? $('f-key').closest('.group') : $('f-key')), go: () => $('keypaste'), b: '붙여넣기', back: 'studio', bl: '키를 못 받았어요 · 다시 받으러 가기', t: '복사한 키를 붙여넣어요', p: '<em>붙여넣기</em>를 누르거나, 입력칸을 길게 눌러 붙여넣어 주세요.' },
   mic: { el: () => $('p-mic-btn').closest('.prow'), go: () => $('p-mic-btn'), b: '허용하기', t: '마이크를 허용해 주세요', p: '내 목소리를 알아들으려면 꼭 필요해요. <em>허용하기</em>를 누르고, 뜨는 창에서 <em>허용</em>을 골라 주세요.' },
   snd: { el: () => $('p-snd-btn').closest('.sndbox'), go: () => $('p-snd-btn'), b: '소리 확인', t: '소리가 들리는지 확인해요', p: '<em>소리 확인</em>을 누르고, 영어 인사가 들리면 <em>들려요</em>를 눌러 주세요.' }
 };
